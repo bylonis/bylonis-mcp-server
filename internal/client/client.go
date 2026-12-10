@@ -418,6 +418,12 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 		}
 
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			// A route the backend does not have falls through to the web app, which answers 200 with its
+			// HTML page: say so instead of handing the page to the tool as if it were data.
+			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(resp.Header.Get(ContentType))), "text/html") {
+				s.logger.WarnContext(ctx, "ByLonis answered with a web page instead of JSON", slog.String("url", reqURL))
+				return nil, ErrNoSuchRoute{Path: req.URL.Path}
+			}
 			return respBody, nil
 		}
 
@@ -456,6 +462,14 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 	}
 
 	return nil, lastErr
+}
+
+// ErrNoSuchRoute is the answer of a path the API of ByLonis does not have: its web app answers it with its page,
+// 200 and HTML. The MCP server and ByLonis are of versions that do not match.
+type ErrNoSuchRoute struct{ Path string }
+
+func (e ErrNoSuchRoute) Error() string {
+	return fmt.Sprintf("ByLonis answered %s with a web page, not with data: this ByLonis does not have that API route; the versions of the MCP server and of ByLonis do not match", e.Path)
 }
 
 func isRetryableStatus(code int) bool {
