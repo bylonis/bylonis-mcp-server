@@ -39,11 +39,11 @@ func readOnlyAPI(answers map[string]string) (*bylonisclient.MockClient, *[]strin
 	}, &calls, &bodies
 }
 
-// The answer of lumina on 2026-11-17.
-const flappingLumina = `{"days":7,"minAlerts":10,"shortMinutes":5,"minShortPercent":50,"rules":[{"ruleId":"01a169cd","ruleName":"Lumina: pérdida de paquetes en la salida a internet","alerts":21,"shortAlerts":13,"shortPercent":61.9,"medianMinutes":4,"holdMinutes":0,"fleet":false,"holdOptions":[{"minutes":5,"avoided":13,"percent":61.9},{"minutes":10,"avoided":20,"percent":95.2}],"suggestions":[{"kind":"hold","minutes":10},{"kind":"sql"}]}]}`
+// The answer of a tenant on 2026-11-17.
+const flappingSample = `{"days":7,"minAlerts":10,"shortMinutes":5,"minShortPercent":50,"rules":[{"ruleId":"01a169cd","ruleName":"Madrid: pérdida de paquetes en la salida a internet","alerts":21,"shortAlerts":13,"shortPercent":61.9,"medianMinutes":4,"holdMinutes":0,"fleet":false,"holdOptions":[{"minutes":5,"avoided":13,"percent":61.9},{"minutes":10,"avoided":20,"percent":95.2}],"suggestions":[{"kind":"hold","minutes":10},{"kind":"sql"}]}]}`
 
 func TestListFlappingRules(t *testing.T) {
-	mock, calls, _ := readOnlyAPI(map[string]string{"/api/v2/alert_quality/flapping": flappingLumina})
+	mock, calls, _ := readOnlyAPI(map[string]string{"/api/v2/alert_quality/flapping": flappingSample})
 	h := newTestHandler(mock)
 
 	result, err := h.handleListFlappingRules(testCtx(), makeToolRequest("bylonis_list_flapping_rules", map[string]any{"days": "14"}))
@@ -130,7 +130,7 @@ func TestListChangeEvents(t *testing.T) {
 	assert.Contains(t, errorText(t, result), "at most 31 days")
 }
 
-// lumina (rc.98) does not have the change events nor the log patterns: the tool says so, it does not fail on HTML.
+// A tenant on rc.98 does not have the change events nor the log patterns: the tool says so, it does not fail on HTML.
 func TestInsightNotInThisVersion(t *testing.T) {
 	mock, _, _ := readOnlyAPI(map[string]string{})
 	h := newTestHandler(mock)

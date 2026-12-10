@@ -40,11 +40,11 @@ func resultJSON(t *testing.T, result *mcp.CallToolResult) map[string]any {
 	return out
 }
 
-const fleetSites = `[{"id":"s1","name":"lumina"}]`
+const fleetSites = `[{"id":"s1","name":"madrid"}]`
 
-const fleetNodeN07 = `{"id":"n7","hostname":"compute-n07","displayName":"","siteId":"s1","kind":"k8s_node","status":"down",
+const fleetNodeN07 = `{"id":"n7","hostname":"web-07","displayName":"","siteId":"s1","kind":"k8s_node","status":"down",
 "statusChangedAt":"2026-10-29T08:00:00Z","lastSeenAt":"2026-10-29T07:58:00Z","primaryIp":"10.0.0.7","livenessMethod":"agent",
-"agentId":"uid-7","linkState":"linked","credentialId":"c1","labels":{"site":"lumina","class":"nodo k3s"},"attributes":{"rack":"r2"}}`
+"agentId":"uid-7","linkState":"linked","credentialId":"c1","labels":{"site":"madrid","class":"web"},"attributes":{"rack":"r2"}}`
 
 func TestListFleetNodes(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
@@ -53,17 +53,17 @@ func TestListFleetNodes(t *testing.T) {
 	})
 	h := newTestHandler(mock)
 	result, err := h.handleListFleetNodes(testCtx(), makeToolRequest("bylonis_list_fleet_nodes", map[string]any{
-		"site": "Lumina", "status": "down", "selector": "class=nodo k3s", "limit": "1",
+		"site": "Madrid", "status": "down", "selector": "class=web", "limit": "1",
 	}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 	assert.EqualValues(t, 3, out["total"])
 	node := out["nodes"].([]any)[0].(map[string]any)
-	assert.Equal(t, "compute-n07", node["hostname"])
-	assert.Equal(t, "lumina", node["site"], "the site by name")
+	assert.Equal(t, "web-07", node["hostname"])
+	assert.Equal(t, "madrid", node["site"], "the site by name")
 	assert.NotContains(t, node, "credentialId")
 	assert.Equal(t, true, out["pagination"].(map[string]any)["hasMore"])
-	assert.Contains(t, *calls, "/api/v1/inventory/nodes?limit=1&offset=0&selector=class%3Dnodo+k3s&siteId=s1&status=down")
+	assert.Contains(t, *calls, "/api/v1/inventory/nodes?limit=1&offset=0&selector=class%3Dweb&siteId=s1&status=down")
 
 	result, err = h.handleListFleetNodes(testCtx(), makeToolRequest("bylonis_list_fleet_nodes", map[string]any{"site": "tampa"}))
 	require.NoError(t, err)
@@ -73,16 +73,16 @@ func TestListFleetNodes(t *testing.T) {
 func TestGetFleetNode(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
 		"/api/v1/inventory/sites":                 fleetSites,
-		"/api/v1/inventory/nodes":                 `{"nodes":[{"id":"n70","hostname":"compute-n070"},{"id":"n7","hostname":"compute-n07"}],"total":2}`,
+		"/api/v1/inventory/nodes":                 `{"nodes":[{"id":"n70","hostname":"web-070"},{"id":"n7","hostname":"web-07"}],"total":2}`,
 		"/api/v1/inventory/nodes/n7":              fleetNodeN07,
-		"/api/v1/inventory/nodes/n7/labels":       `{"local":{},"remote":{"class":"nodo k3s"},"system":{"site":"lumina"},"effective":{}}`,
+		"/api/v1/inventory/nodes/n7/labels":       `{"local":{},"remote":{"class":"web"},"system":{"site":"madrid"},"effective":{}}`,
 		"/api/v1/inventory/nodes/n7/groups":       `[{"id":"g1","name":"Nodos k3s"}]`,
 		"/api/v1/fleet/agents":                    `{"agents":[{"id":"a7","instanceUid":"uid-7","status":"disconnected","disconnectedAt":"2026-10-29T07:58:00Z","tokenId":"t1"}],"total":1}`,
-		"/api/v1/inventory/nodes/n7/agent_health": `{"window":"1h","step":"1m","nodeId":"n7","hostname":"compute-n07","effectiveConfig":"receivers: {}","problems":["exporter_failing"],"agents":[{"instanceId":"uid-7","series":[{"t":1}],"problems":["exporter_failing"]}]}`,
+		"/api/v1/inventory/nodes/n7/agent_health": `{"window":"1h","step":"1m","nodeId":"n7","hostname":"web-07","effectiveConfig":"receivers: {}","problems":["exporter_failing"],"agents":[{"instanceId":"uid-7","series":[{"t":1}],"problems":["exporter_failing"]}]}`,
 		"/api/v1/fleet/jobs":                      `{"jobs":[{"kind":"ssh_check","status":"failed","error":"no se puede conectar","params":{"x":1}}],"total":1}`,
 	})
 	h := newTestHandler(mock)
-	result, err := h.handleGetFleetNode(testCtx(), makeToolRequest("bylonis_get_fleet_node", map[string]any{"hostname": "COMPUTE-N07"}))
+	result, err := h.handleGetFleetNode(testCtx(), makeToolRequest("bylonis_get_fleet_node", map[string]any{"hostname": "WEB-07"}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 
@@ -107,10 +107,10 @@ func TestGetFleetNode(t *testing.T) {
 	assert.Contains(t, *calls, "/api/v1/fleet/jobs?limit=10&node_id=n7")
 
 	// A hostname that does not exist names the similar ones.
-	result, err = h.handleGetFleetNode(testCtx(), makeToolRequest("bylonis_get_fleet_node", map[string]any{"hostname": "compute-n7"}))
+	result, err = h.handleGetFleetNode(testCtx(), makeToolRequest("bylonis_get_fleet_node", map[string]any{"hostname": "web-7"}))
 	require.NoError(t, err)
 	require.True(t, result.IsError)
-	assert.Contains(t, result.Content[0].(mcp.TextContent).Text, "compute-n070")
+	assert.Contains(t, result.Content[0].(mcp.TextContent).Text, "web-070")
 }
 
 func TestGetFleetNodeWithoutAgentOrTelemetry(t *testing.T) {
@@ -153,20 +153,20 @@ func TestGetFleetNodeHistory(t *testing.T) {
 func TestGetFleetCoverageAndAgentHealth(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
 		"/api/v1/inventory/sites":        fleetSites,
-		"/api/v1/inventory/coverage":     `{"window":"24h","untracked":[{"machine":"lumina-collector"}],"silent":[` + fleetNodeN07 + `],"gaps":[],"ignored":[` + fleetNodeN07 + `],"sites":[]}`,
+		"/api/v1/inventory/coverage":     `{"window":"24h","untracked":[{"machine":"madrid-collector"}],"silent":[` + fleetNodeN07 + `],"gaps":[],"ignored":[` + fleetNodeN07 + `],"sites":[]}`,
 		"/api/v1/inventory/agent_health": `{"window":"15m","nodes":[{"hostname":"a","problems":[]},{"hostname":"b","problems":["queue_full"]}]}`,
 	})
 	h := newTestHandler(mock)
-	result, err := h.handleGetFleetCoverage(testCtx(), makeToolRequest("bylonis_get_fleet_coverage", map[string]any{"site": "lumina", "window": "24h"}))
+	result, err := h.handleGetFleetCoverage(testCtx(), makeToolRequest("bylonis_get_fleet_coverage", map[string]any{"site": "madrid", "window": "24h"}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 	silent := out["silent"].([]any)[0].(map[string]any)
-	assert.Equal(t, "compute-n07", silent["hostname"])
+	assert.Equal(t, "web-07", silent["hostname"])
 	assert.NotContains(t, silent, "credentialId")
 	// The known exceptions (cobertura=ignorar, bylonis#503) come compact too, without the id of the credential.
 	ignored := out["ignored"].([]any)[0].(map[string]any)
-	assert.Equal(t, "compute-n07", ignored["hostname"])
-	assert.Equal(t, "lumina", ignored["site"])
+	assert.Equal(t, "web-07", ignored["hostname"])
+	assert.Equal(t, "madrid", ignored["site"])
 	assert.NotContains(t, ignored, "credentialId")
 	assert.NotContains(t, ignored, "attributes")
 	assert.Contains(t, *calls, "/api/v1/inventory/coverage?siteId=s1&window=24h")
@@ -179,7 +179,7 @@ func TestGetFleetCoverageAndAgentHealth(t *testing.T) {
 }
 
 func TestFleetStatusReason(t *testing.T) {
-	probes := `{"agents":[{"instanceUid":"p1","role":"sonda","site":"lumina","status":"connected"}],"total":1}`
+	probes := `{"agents":[{"instanceUid":"p1","role":"sonda","site":"madrid","status":"connected"}],"total":1}`
 	reason := func(node string, answers map[string]string) string {
 		t.Helper()
 		answers["/api/v1/inventory/sites"] = fleetSites
@@ -197,8 +197,8 @@ func TestFleetStatusReason(t *testing.T) {
 	assert.Contains(t, reason(down, map[string]string{"/api/v1/fleet/agents": probes}), "does not reach 10.0.0.9 with a TCP connection")
 	noAgent := `{"id":"x","hostname":"desk","siteId":"s1","status":"unknown","livenessMethod":"agent"}`
 	assert.Contains(t, reason(noAgent, map[string]string{}), "no data of its collector has ever arrived")
-	// lumina: up from the data of its collector, without OpAMP
-	upNoOpAMP := `{"id":"x","hostname":"compute-n07","siteId":"s1","status":"up","lastSeenAt":"2026-10-30T03:00:00Z","livenessMethod":"agent"}`
+	// Up from the data of its collector, without OpAMP
+	upNoOpAMP := `{"id":"x","hostname":"web-07","siteId":"s1","status":"up","lastSeenAt":"2026-10-30T03:00:00Z","livenessMethod":"agent"}`
 	got := reason(upNoOpAMP, map[string]string{})
 	assert.Contains(t, got, "Up: the data of its collector arrived at 2026-10-30T03:00:00Z")
 	assert.Contains(t, got, "not linked over OpAMP")

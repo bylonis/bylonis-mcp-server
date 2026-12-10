@@ -54,7 +54,7 @@ func call(t *testing.T, handle func(context.Context, mcp.CallToolRequest) (*mcp.
 	return result
 }
 
-const proposalFleets = `[{"id":"f1","name":"Escritorios","kind":"linux_host","members":24,"latestVersion":3,"stableVersion":2}]`
+const proposalFleets = `[{"id":"f1","name":"Servidores web","kind":"linux_host","members":24,"latestVersion":3,"stableVersion":2}]`
 
 func TestProposeFleetConfig(t *testing.T) {
 	mock, calls := proposalAPI(t, map[string]string{
@@ -66,25 +66,25 @@ func TestProposeFleetConfig(t *testing.T) {
 	})
 	h := newTestHandler(mock)
 
-	out := resultJSON(t, call(t, h.handleGetFleetConfig, map[string]any{"fleet": "escritorios"}))
+	out := resultJSON(t, call(t, h.handleGetFleetConfig, map[string]any{"fleet": "servidores web"}))
 	assert.Equal(t, "receivers: {}", out["template"])
 	assert.EqualValues(t, 2, out["stableVersion"])
 
-	out = resultJSON(t, call(t, h.handleValidateFleetConfig, map[string]any{"fleet": "Escritorios", "template": "receivers: {otlp: {}}"}))
+	out = resultJSON(t, call(t, h.handleValidateFleetConfig, map[string]any{"fleet": "Servidores web", "template": "receivers: {otlp: {}}"}))
 	assert.Equal(t, true, out["valid"])
 
-	out = resultJSON(t, call(t, h.handleProposeFleetConfig, map[string]any{"fleet": "Escritorios", "template": "receivers: {otlp: {}}", "note": "más logs"}))
+	out = resultJSON(t, call(t, h.handleProposeFleetConfig, map[string]any{"fleet": "Servidores web", "template": "receivers: {otlp: {}}", "note": "más logs"}))
 	assert.Equal(t, false, out["deployed"])
 	assert.Contains(t, out["next"], "not deployed")
 	require.Len(t, *calls, 2)
 	assert.Equal(t, "/api/v1/fleet/fleets/f1/configs", (*calls)[1].path)
 	assert.Equal(t, "Propuesta de IA OPS: más logs", (*calls)[1].body["note"], "marked as a proposal of IA OPS")
 
-	result := call(t, h.handleProposeFleetConfig, map[string]any{"fleet": "Escritorios", "template": "x"})
+	result := call(t, h.handleProposeFleetConfig, map[string]any{"fleet": "Servidores web", "template": "x"})
 	assert.True(t, result.IsError, "a note is required")
 	result = call(t, h.handleGetFleetConfig, map[string]any{"fleet": "k3s"})
 	require.True(t, result.IsError)
-	assert.Contains(t, result.Content[0].(mcp.TextContent).Text, "Escritorios", "the fleets are named")
+	assert.Contains(t, result.Content[0].(mcp.TextContent).Text, "Servidores web", "the fleets are named")
 }
 
 func TestProposeAndCheckPlaybook(t *testing.T) {
@@ -93,7 +93,7 @@ func TestProposeAndCheckPlaybook(t *testing.T) {
 		"/api/v1/fleet/playbooks/p1/versions/2": `{"version":2,"content":"- hosts: all\n","note":"v2"}`,
 		"/api/v1/fleet/playbooks/p1/versions":   `[{"version":2,"note":"v2"},{"version":1,"note":"v1"}]`,
 		"/api/v1/inventory/groups":              `[{"id":"g1","name":"Pruebas"}]`,
-		"/api/v1/fleet/ansible_runs/r1":         `{"id":"r1","playbookName":"chrony","version":3,"status":"checked","checkHosts":{"desk-01":{"ok":2,"changed":1}},"runHosts":{},"nodeIds":["n1"]}`,
+		"/api/v1/fleet/ansible_runs/r1":         `{"id":"r1","playbookName":"chrony","version":3,"status":"checked","checkHosts":{"web-01":{"ok":2,"changed":1}},"runHosts":{},"nodeIds":["n1"]}`,
 	}, map[string]string{
 		"/api/v1/fleet/playbooks/p1/versions": `{"version":3}`,
 		"/api/v1/fleet/playbooks":             `{"id":"p2","name":"ntp","latest":{"version":1}}`,
@@ -133,7 +133,7 @@ func TestProposalsNeverRunAnything(t *testing.T) {
 	for _, handle := range []func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResult, error){
 		h.handleProposeFleetConfig, h.handleProposePlaybook, h.handleCheckPlaybook, h.handleValidateFleetConfig,
 	} {
-		_ = call(t, handle, map[string]any{"fleet": "Escritorios", "template": "x", "note": "n", "name": "x", "content": "x", "playbook": "x", "selector": "a=b"})
+		_ = call(t, handle, map[string]any{"fleet": "Servidores web", "template": "x", "note": "n", "name": "x", "content": "x", "playbook": "x", "selector": "a=b"})
 	}
 	for _, c := range *calls {
 		assert.False(t, strings.Contains(c.path, "deployments") || strings.Contains(c.path, "approve"), c.path)

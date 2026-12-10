@@ -63,7 +63,7 @@ func (h *Handler) RegisterProposalHandlers(s *server.MCPServer) {
 		mcp.WithString("version", mcp.Description("Version number; the newest if omitted."))),
 		h.handleGetPlaybook)
 	addTool(s, proposal("bylonis_propose_playbook",
-		"Proposes an Ansible playbook: one YAML file, a list of plays each with hosts (all, or groups of the inventory such as site_lumina or class_escritorio), without import_playbook. Saves it in the library of ByLonis as a new playbook, or as the next version of the playbook with that name. Nothing runs: check it with bylonis_check_playbook; a person approves the real run in ByLonis.\n\n"+
+		"Proposes an Ansible playbook: one YAML file, a list of plays each with hosts (all, or groups of the inventory such as site_madrid or class_web), without import_playbook. Saves it in the library of ByLonis as a new playbook, or as the next version of the playbook with that name. Nothing runs: check it with bylonis_check_playbook; a person approves the real run in ByLonis.\n\n"+
 			"WINDOWS HOSTS (osType windows): Ansible reaches them by SSH, already elevated and without become (a become: true is overridden), and only the collection ansible.windows is installed. Use its modules (ansible.windows.win_service, win_shell, win_copy…), not the Linux ones, in plays for them; a playbook for both kinds splits them by group or with when on ansible_os_family.",
 		mcp.WithString("name", mcp.Required(), mcp.Description("Name of the playbook; an existing one gets a new version.")),
 		mcp.WithString("content", mcp.Required(), mcp.Description("The YAML of the playbook.")),
