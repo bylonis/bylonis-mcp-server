@@ -56,7 +56,7 @@ func (h *Handler) registerFleetDiagnosticHandlers(s *server.MCPServer, searchCon
 // diagnosticError adds to an error of the API what explains it for a diagnostic.
 func (h *Handler) diagnosticError(ctx context.Context, tool string, err error) (*mcp.CallToolResult, error) {
 	if strings.Contains(err.Error(), "403") {
-		err = fmt.Errorf("%w (reading diagnostics needs the permission diagnose: an admin grants it to the key of IA OPS in Inventario → Permisos, for the organization, a site, a group or a fleet)", err)
+		err = fmt.Errorf("%w (reading diagnostics needs the permission diagnose: an admin grants it to the key of IA OPS in Fleet → Permissions, for the organization, a site, a group or a fleet)", err)
 	}
 	return h.fleetError(ctx, tool, err)
 }

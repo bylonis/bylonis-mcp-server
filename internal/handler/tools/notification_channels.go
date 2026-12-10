@@ -47,7 +47,9 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 	addTool(s, listChannelsTool, h.handleListNotificationChannels)
 
 	createChannelTool := mcp.NewTool("bylonis_create_notification_channel",
-		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithReadOnlyHintAnnotation(false),
+		mcp.WithDestructiveHintAnnotation(false),
+		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
 			"Create a notification channel in ByLonis and send a test notification to verify it works.\n\n"+
@@ -103,7 +105,9 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 	addTool(s, createChannelTool, h.handleCreateNotificationChannel)
 
 	updateChannelTool := mcp.NewTool("bylonis_update_notification_channel",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
 			"Update an existing notification channel in ByLonis and send a test notification to verify it works.\n\n"+
@@ -181,7 +185,9 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 	addTool(s, getChannelTool, h.handleGetNotificationChannel)
 
 	deleteChannelTool := mcp.NewTool("bylonis_delete_notification_channel",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription("Delete a notification channel by ID (DELETE /api/v1/channels/{id}). Irreversible. Confirm with the user before calling, and warn if the channel is referenced by existing alert rules."),
 		mcp.WithString("id", mcp.Required(), mcp.Description("The UUID of the notification channel to delete.")),

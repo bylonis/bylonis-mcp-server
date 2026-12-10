@@ -49,7 +49,7 @@ func (h *Handler) RegisterProposalHandlers(s *server.MCPServer) {
 		mcp.WithString("hostname", mcp.Description("A member to render the preview for; the first one if omitted."))),
 		h.handleValidateFleetConfig)
 	addTool(s, proposal("bylonis_propose_fleet_config",
-		"Proposes a configuration of the collector for a fleet: saves it as the next version of the fleet, only if it validates for every member. It is NOT deployed: a person deploys it in ByLonis (Inventario → Flotas), with canaries and rollback. Validate it first with bylonis_validate_fleet_config, start from bylonis_get_fleet_config, and tell the user the version to deploy.",
+		"Proposes a configuration of the collector for a fleet: saves it as the next version of the fleet, only if it validates for every member. It is NOT deployed: a person deploys it in ByLonis (Fleet → Fleets), with canaries and rollback. Validate it first with bylonis_validate_fleet_config, start from bylonis_get_fleet_config, and tell the user the version to deploy.",
 		mcp.WithString("fleet", mcp.Required(), mcp.Description("Name or id of the fleet.")),
 		mcp.WithString("template", mcp.Required(), mcp.Description("The whole template of the configuration.")),
 		mcp.WithString("note", mcp.Required(), mcp.Description("What changes and why, for the person who reviews it."))),
@@ -71,10 +71,10 @@ func (h *Handler) RegisterProposalHandlers(s *server.MCPServer) {
 		mcp.WithString("description", mcp.Description("Description of a new playbook."))),
 		h.handleProposePlaybook)
 	addTool(s, proposal("bylonis_check_playbook",
-		"Checks a version of a playbook on the nodes of a label selector or a group: the site runners run --syntax-check, ansible-lint if they have it, and --check --diff, which changes nothing. Returns the run; read its result with bylonis_get_playbook_run (it takes from seconds to minutes). The real run is approved by a person in ByLonis (Inventario → Ansible), never by this tool. Prefer a test node or a small selector. Windows hosts need a site runner new enough for them: an older one fails the run and asks to update it.",
+		"Checks a version of a playbook on the nodes of a label selector or a group: the site runners run --syntax-check, ansible-lint if they have it, and --check --diff, which changes nothing. Returns the run; read its result with bylonis_get_playbook_run (it takes from seconds to minutes). The real run is approved by a person in ByLonis (Fleet → Ansible), never by this tool. Prefer a test node or a small selector. Windows hosts need a site runner new enough for them: an older one fails the run and asks to update it.",
 		mcp.WithString("playbook", mcp.Required(), mcp.Description("Name or id of the playbook.")),
 		mcp.WithString("version", mcp.Description("Version number; the newest if omitted.")),
-		mcp.WithString("selector", mcp.Description("Label selector of the nodes, e.g. 'class=prueba'. Either this or group.")),
+		mcp.WithString("selector", mcp.Description("Label selector of the nodes, e.g. 'class=test'. Either this or group.")),
 		mcp.WithString("group", mcp.Description("Name of a group of the inventory. Either this or selector."))),
 		h.handleCheckPlaybook)
 	addTool(s, readOnly("bylonis_get_playbook_run",
@@ -251,7 +251,7 @@ func (h *Handler) handleProposeFleetConfig(ctx context.Context, req mcp.CallTool
 	}
 	return fleetResult(map[string]any{
 		"fleet": fleet["name"], "version": version["version"], "note": version["note"], "deployed": false,
-		"next": fmt.Sprintf("Saved as version %v of fleet %v, not deployed. A person reviews and deploys it in ByLonis: Inventario → Flotas → %v → Desplegar.", version["version"], fleet["name"], fleet["name"]),
+		"next": fmt.Sprintf("Saved as version %v of fleet %v, not deployed. A person reviews and deploys it in ByLonis: Fleet → Fleets → %v → Deploy.", version["version"], fleet["name"], fleet["name"]),
 	})
 }
 
@@ -348,7 +348,7 @@ func (h *Handler) handleProposePlaybook(ctx context.Context, req mcp.CallToolReq
 		version = latest["version"]
 	}
 	return fleetResult(map[string]any{"playbook": args.text("name"), "version": version, "new": existing == nil, "ran": false,
-		"next": fmt.Sprintf("Saved as version %v of playbook %s. Nothing ran: check it with bylonis_check_playbook; a person approves the real run in ByLonis (Inventario → Ansible).", version, args.text("name"))})
+		"next": fmt.Sprintf("Saved as version %v of playbook %s. Nothing ran: check it with bylonis_check_playbook; a person approves the real run in ByLonis (Fleet → Ansible).", version, args.text("name"))})
 }
 
 func (h *Handler) handleCheckPlaybook(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -357,7 +357,7 @@ func (h *Handler) handleCheckPlaybook(ctx context.Context, req mcp.CallToolReque
 		return mcp.NewToolResultError(err.Error()), nil
 	}
 	if (args.text("selector") == "") == (args.text("group") == "") {
-		return mcp.NewToolResultError(`Parameter validation failed: give "selector" or "group", one of them. Example: {"playbook": "chrony", "selector": "class=prueba"}`), nil
+		return mcp.NewToolResultError(`Parameter validation failed: give "selector" or "group", one of them. Example: {"playbook": "chrony", "selector": "class=test"}`), nil
 	}
 	version := 0
 	if text := args.text("version"); text != "" {
@@ -408,7 +408,7 @@ func (h *Handler) handleCheckPlaybook(ctx context.Context, req mcp.CallToolReque
 	nodes, _ := run["nodeIds"].([]any)
 	return fleetResult(map[string]any{"runId": run["id"], "playbook": run["playbookName"], "version": run["version"], "nodes": len(nodes),
 		"status": run["status"],
-		"next":   "The check runs on the site runners (--syntax-check, ansible-lint, --check --diff); read its result with bylonis_get_playbook_run. Nothing changes on the nodes. A person approves the real run in ByLonis (Inventario → Ansible)."})
+		"next":   "The check runs on the site runners (--syntax-check, ansible-lint, --check --diff); read its result with bylonis_get_playbook_run. Nothing changes on the nodes. A person approves the real run in ByLonis (Fleet → Ansible)."})
 }
 
 func (h *Handler) handleGetPlaybookRun(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -436,7 +436,7 @@ func (h *Handler) handleGetPlaybookRun(ctx context.Context, req mcp.CallToolRequ
 		}
 	}
 	if run["status"] == "checked" {
-		out["next"] = "The check ended well. A person reviews it and approves the real run in ByLonis (Inventario → Ansible); this tool cannot."
+		out["next"] = "The check ended well. A person reviews it and approves the real run in ByLonis (Fleet → Ansible); this tool cannot."
 	}
 	return fleetResult(out)
 }

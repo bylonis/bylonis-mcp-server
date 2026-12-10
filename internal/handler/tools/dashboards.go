@@ -42,7 +42,9 @@ func (h *Handler) RegisterDashboardHandlers(s *server.MCPServer) {
 
 	createDashboardTool := mcp.NewTool(
 		"bylonis_create_dashboard",
-		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithReadOnlyHintAnnotation(false),
+		mcp.WithDestructiveHintAnnotation(false),
+		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithDescription(
 			"Creates a new monitoring dashboard based on the provided title, layout, and widget configuration. "+
 				"CRITICAL: You MUST read these resources BEFORE generating any dashboard output:\n"+
@@ -65,7 +67,9 @@ func (h *Handler) RegisterDashboardHandlers(s *server.MCPServer) {
 
 	updateDashboardTool := mcp.NewTool(
 		"bylonis_update_dashboard",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithDescription(
 			"Update an existing dashboard by supplying its UUID along with a fully assembled dashboard JSON object.\n\n"+
 				"MANDATORY FIRST STEP: Read bylonis://dashboard/widgets-examples before doing ANYTHING else. This is NON-NEGOTIABLE.\n\n"+
@@ -89,7 +93,9 @@ func (h *Handler) RegisterDashboardHandlers(s *server.MCPServer) {
 	addTool(s, updateDashboardTool, h.handleUpdateDashboard)
 
 	deleteDashboardTool := mcp.NewTool("bylonis_delete_dashboard",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription("Delete a dashboard by its UUID. This action is irreversible. Use bylonis_list_dashboards to find dashboard UUIDs."),
 		mcp.WithString("uuid", mcp.Required(), mcp.Description("Dashboard UUID to delete")),

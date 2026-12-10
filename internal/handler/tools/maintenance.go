@@ -37,7 +37,7 @@ func (h *Handler) RegisterMaintenanceHandlers(s *server.MCPServer) {
 
 	addTool(s, mcp.NewTool("bylonis_create_maintenance_window",
 		mcp.WithReadOnlyHintAnnotation(false),
-		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithDescription("Creates a maintenance window: silences the notifications of some alert rules for a fixed time, e.g. during a planned intervention (POST /api/v1/downtime_schedules). "+
 			"While it is active the rules still evaluate and keep their history, but their channels are not notified.\n\n"+
@@ -47,7 +47,7 @@ func (h *Handler) RegisterMaintenanceHandlers(s *server.MCPServer) {
 			"Check existing windows first with bylonis_list_maintenance_windows (to avoid a duplicate); undo it with bylonis_delete_maintenance_window."),
 		mcp.WithString("ruleIds", mcp.Required(), mcp.Description("Comma-separated alert rule IDs (UUIDv7) to silence.")),
 		mcp.WithString("duration", mcp.Required(), mcp.Description("How long, as <number><unit> with unit m or h, e.g. '30m', '2h'. Max 24h.")),
-		mcp.WithString("reason", mcp.Required(), mcp.Description("Why, in a sentence (at least 10 characters): e.g. 'Reinicio planificado del nodo de base de datos (cambio CHG-123)'.")),
+		mcp.WithString("reason", mcp.Required(), mcp.Description("Why, in a sentence (at least 10 characters): e.g. 'Planned restart of the database node (change CHG-123)'.")),
 		mcp.WithString("start", mcp.Description("Optional start, RFC 3339 (e.g. 2026-11-19T22:00:00Z). Default: now.")),
 		mcp.WithString("name", mcp.Description("Optional short name. Default: built from the reason.")),
 	), h.handleCreateMaintenanceWindow)
@@ -55,6 +55,7 @@ func (h *Handler) RegisterMaintenanceHandlers(s *server.MCPServer) {
 	addTool(s, mcp.NewTool("bylonis_delete_maintenance_window",
 		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithDescription("Removes a maintenance window (DELETE /api/v1/downtime_schedules/{id}): its rules notify again. Needs the editor role in ByLonis. Get the id with bylonis_list_maintenance_windows."),
 		mcp.WithString("id", mcp.Required(), mcp.Description("ID of the maintenance window.")),
 	), h.handleDeleteMaintenanceWindow)

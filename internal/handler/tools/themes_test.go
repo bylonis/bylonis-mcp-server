@@ -94,9 +94,9 @@ func TestGenerateTheme(t *testing.T) {
 func TestThemePromptIsRejected(t *testing.T) {
 	h, requests := themeBackend(t, map[string]answer{})
 	text := errorText(t, call(t, h.handleGenerateTheme, map[string]any{"prompt": "un theme otoñal", "base_color": "#3b82f6"}))
-	assert.Contains(t, text, "bylonis#931")
+	assert.Contains(t, text, "not available yet")
 	text = errorText(t, call(t, h.handlePatchThemeTokens, map[string]any{"prompt": "más oscuro", "theme_id": "bylonis", "patch": map[string]any{"light.accent": "#000000"}}))
-	assert.Contains(t, text, "bylonis#931")
+	assert.Contains(t, text, "not available yet")
 	assert.Empty(t, *requests, "nothing reaches ByLonis")
 
 	text = errorText(t, call(t, h.handleGenerateTheme, map[string]any{}))
@@ -107,7 +107,7 @@ func TestThemeBackendPromptErrorIsExplained(t *testing.T) {
 	h, _ := themeBackend(t, map[string]answer{
 		"POST /api/v1/themes/generate": {400, `{"status":"error","error":{"code":"theme_prompt_unsupported","message":"natural-language themes are not available yet (#931)"}}`},
 	})
-	assert.Contains(t, errorText(t, call(t, h.handleGenerateTheme, map[string]any{"personality": "corporate"})), "bylonis#931")
+	assert.Contains(t, errorText(t, call(t, h.handleGenerateTheme, map[string]any{"personality": "corporate"})), "not available yet")
 }
 
 func TestPatchThemeTokens(t *testing.T) {
