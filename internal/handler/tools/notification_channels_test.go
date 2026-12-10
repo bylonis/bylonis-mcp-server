@@ -994,7 +994,7 @@ const savedEmailChannel = `{"status":"success","data":{"id":"019b1af4-3ef5-734d-
 	`"data":"{\"name\":\"Email - Alertas\",\"email_configs\":[{\"send_resolved\":true,\"to\":\"noc@example.com\",` +
 	`\"from\":\"alertas@example.com\",\"smarthost\":\"smtp.example.com:587\",\"auth_username\":\"alertas\",` +
 	`\"auth_password\":\"<secret>\",\"html\":\"{{ template \\\"propia.html\\\" . }}\",\"text\":\"plain\",` +
-	`\"headers\":{\"Subject\":\"[Lumina/{{ .CommonLabels.severity }}] {{ .CommonLabels.alertname }}\"}}]}"}}`
+	`\"headers\":{\"Subject\":\"[Acme/{{ .CommonLabels.severity }}] {{ .CommonLabels.alertname }}\"}}]}"}}`
 
 // updateEmailChannel updates the saved email channel with args and returns the email configuration it sent.
 func updateEmailChannel(t *testing.T, args map[string]any) map[string]any {
@@ -1036,7 +1036,7 @@ func TestHandleUpdateNotificationChannel_EmailKeepsSubjectAndTemplate(t *testing
 	if cfg["html"] != `{{ template "propia.html" . }}` || cfg["text"] != "plain" {
 		t.Errorf("html = %v, text = %v: expected the saved ones", cfg["html"], cfg["text"])
 	}
-	if got := cfg["headers"].(map[string]any)["Subject"]; got != "[Lumina/{{ .CommonLabels.severity }}] {{ .CommonLabels.alertname }}" {
+	if got := cfg["headers"].(map[string]any)["Subject"]; got != "[Acme/{{ .CommonLabels.severity }}] {{ .CommonLabels.alertname }}" {
 		t.Errorf("Subject = %v: expected the saved one", got)
 	}
 	for _, key := range []string{"smarthost", "from", "auth_username", "auth_password"} {

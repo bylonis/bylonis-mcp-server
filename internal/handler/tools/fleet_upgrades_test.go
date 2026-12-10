@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const upgradeFleets = `[{"id":"f1","orgId":"o1","name":"lumina-curran","kind":"linux_host","collectorVersion":"0.163.2","versionPolicy":"latest","pinnedVersion":"","targetVersion":"0.164.0","versionStatus":"previous","members":4}]`
+const upgradeFleets = `[{"id":"f1","orgId":"o1","name":"madrid-logs","kind":"linux_host","collectorVersion":"0.163.2","versionPolicy":"latest","pinnedVersion":"","targetVersion":"0.164.0","versionStatus":"previous","members":4}]`
 
 func TestListCollectorVersions(t *testing.T) {
 	mock, _ := fleetAPI(t, map[string]string{
@@ -23,25 +23,25 @@ func TestListCollectorVersions(t *testing.T) {
 	assert.Equal(t, "current", release["status"])
 	assert.NotContains(t, release, "imageDigest")
 	fleet := out["fleets"].([]any)[0].(map[string]any)
-	assert.Equal(t, map[string]any{"name": "lumina-curran", "kind": "linux_host", "collectorVersion": "0.163.2", "versionPolicy": "latest",
+	assert.Equal(t, map[string]any{"name": "madrid-logs", "kind": "linux_host", "collectorVersion": "0.163.2", "versionPolicy": "latest",
 		"targetVersion": "0.164.0", "versionStatus": "previous"}, fleet, "what each fleet runs, without its ids")
 }
 
 func TestListFleetUpgrades(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
 		"/api/v1/fleet/fleets":                    upgradeFleets,
-		"/api/v1/fleet/upgrades":                  `[{"id":"u1","orgId":"o1","fleetId":"f1","fleetName":"lumina-curran","version":"0.164.0","status":"halted","reason":"compute-n07 failed","batch":2,"batches":3}]`,
-		"/api/v1/fleet/fleets/f1/upgrade_windows": `{"fleetId":"f1","upgradeWindow":{"days":["sat"],"start":"02:00","duration":"4h"},"groups":[],"neverOpen":["compute-n09"]}`,
+		"/api/v1/fleet/upgrades":                  `[{"id":"u1","orgId":"o1","fleetId":"f1","fleetName":"madrid-logs","version":"0.164.0","status":"halted","reason":"web-07 failed","batch":2,"batches":3}]`,
+		"/api/v1/fleet/fleets/f1/upgrade_windows": `{"fleetId":"f1","upgradeWindow":{"days":["sat"],"start":"02:00","duration":"4h"},"groups":[],"neverOpen":["web-09"]}`,
 	})
 	h := newTestHandler(mock)
-	result, err := h.handleListFleetUpgrades(testCtx(), makeToolRequest("bylonis_list_fleet_upgrades", map[string]any{"fleet": "Lumina-Curran"}))
+	result, err := h.handleListFleetUpgrades(testCtx(), makeToolRequest("bylonis_list_fleet_upgrades", map[string]any{"fleet": "Madrid-Logs"}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 	upgrade := out["upgrades"].([]any)[0].(map[string]any)
 	assert.Equal(t, "halted", upgrade["status"])
 	assert.NotContains(t, upgrade, "orgId")
 	windows := out["upgradeWindows"].(map[string]any)
-	assert.Equal(t, []any{"compute-n09"}, windows["neverOpen"])
+	assert.Equal(t, []any{"web-09"}, windows["neverOpen"])
 	assert.NotContains(t, windows, "fleetId")
 	assert.Contains(t, *calls, "/api/v1/fleet/upgrades?fleetId=f1&limit=20")
 
@@ -52,9 +52,9 @@ func TestListFleetUpgrades(t *testing.T) {
 
 func TestGetFleetUpgrade(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
-		"/api/v1/fleet/upgrades/u1": `{"id":"u1","orgId":"o1","fleetName":"lumina-curran","version":"0.164.0","status":"halted","targets":[
-			{"id":"t1","orgId":"o1","upgradeId":"u1","instanceUid":"uid-7","jobId":"j1","name":"compute-n07","batch":1,"state":"rolled_back","previousVersion":"0.163.2","error":"exit status 1"},
-			{"id":"t2","orgId":"o1","upgradeId":"u1","name":"compute-n08","batch":2,"state":"pending","previousVersion":"0.163.2","error":""}]}`,
+		"/api/v1/fleet/upgrades/u1": `{"id":"u1","orgId":"o1","fleetName":"madrid-logs","version":"0.164.0","status":"halted","targets":[
+			{"id":"t1","orgId":"o1","upgradeId":"u1","instanceUid":"uid-7","jobId":"j1","name":"web-07","batch":1,"state":"rolled_back","previousVersion":"0.163.2","error":"exit status 1"},
+			{"id":"t2","orgId":"o1","upgradeId":"u1","name":"web-08","batch":2,"state":"pending","previousVersion":"0.163.2","error":""}]}`,
 		"/api/v1/fleet/upgrades/u1/events": `[{"id":"e1","orgId":"o1","upgradeId":"u1","targetId":"t1","at":"2026-11-17T02:10:00Z","kind":"failed","message":"exit status 1","actor":"upgrade"},
 			{"id":"e2","orgId":"o1","upgradeId":"u1","at":"2026-11-17T02:11:00Z","kind":"halted","message":"a host failed","actor":"upgrade"}]`,
 	})
@@ -63,21 +63,21 @@ func TestGetFleetUpgrade(t *testing.T) {
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 	target := out["targets"].([]any)[0].(map[string]any)
-	assert.Equal(t, "compute-n07", target["name"])
+	assert.Equal(t, "web-07", target["name"])
 	for _, key := range []string{"id", "orgId", "upgradeId", "instanceUid", "jobId"} {
 		assert.NotContains(t, target, key)
 	}
 	history := out["history"].([]any)
-	assert.Equal(t, "compute-n07", history[0].(map[string]any)["host"], "the host by its name")
+	assert.Equal(t, "web-07", history[0].(map[string]any)["host"], "the host by its name")
 	assert.NotContains(t, history[0], "targetId")
 	assert.NotContains(t, history[1], "host", "an event of the upgrade")
 
-	result, err = h.handleGetFleetUpgrade(testCtx(), makeToolRequest("bylonis_get_fleet_upgrade", map[string]any{"upgradeId": "u1", "hostname": "COMPUTE-N07"}))
+	result, err = h.handleGetFleetUpgrade(testCtx(), makeToolRequest("bylonis_get_fleet_upgrade", map[string]any{"upgradeId": "u1", "hostname": "WEB-07"}))
 	require.NoError(t, err)
 	resultJSON(t, result)
 	assert.Contains(t, *calls, "/api/v1/fleet/upgrades/u1/events?targetId=t1")
 
-	result, err = h.handleGetFleetUpgrade(testCtx(), makeToolRequest("bylonis_get_fleet_upgrade", map[string]any{"upgradeId": "u1", "hostname": "desk-05"}))
+	result, err = h.handleGetFleetUpgrade(testCtx(), makeToolRequest("bylonis_get_fleet_upgrade", map[string]any{"upgradeId": "u1", "hostname": "db-05"}))
 	require.NoError(t, err)
 	assert.Contains(t, errorText(t, result), "not in this upgrade")
 }

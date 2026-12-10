@@ -39,11 +39,11 @@ func (h *Handler) RegisterFleetHandlers(s *server.MCPServer) {
 		searchContext,
 		mcp.WithDescription("Lists the nodes (machines) of the Fleet Control inventory: hosts, VMs, k8s nodes, storage and network devices, with or without an agent.\n\n"+
 			"Returns per node: id, hostname, site, kind, status (up/down/unknown, from the agent or a ping/TCP probe), when it was last seen and when its status changed, IPs, how it is watched (livenessMethod), its OpAMP agent (agentId, linkState) and its effective labels.\n\n"+
-			"FILTERING: 'search' matches hostname or display name; 'selector' is a label selector like 'site=lumina,class=escritorio' or 'kind in (host,vm)'; 'status', 'kind' and 'hasAgent' filter directly; 'site' takes a site name.\n"+
+			"FILTERING: 'search' matches hostname or display name; 'selector' is a label selector like 'site=madrid,class=web' or 'kind in (host,vm)'; 'status', 'kind' and 'hasAgent' filter directly; 'site' takes a site name.\n"+
 			"Use bylonis_get_fleet_node for the full card of one node, its agent and its recent jobs.\n\n"+
 			"PAGINATION: 'limit' (default 50, max 200) and 'offset'; the response has 'total'."),
 		mcp.WithString("search", mcp.Description("Text in the hostname or display name.")),
-		mcp.WithString("selector", mcp.Description("Label selector, e.g. 'site=lumina,class=escritorio'.")),
+		mcp.WithString("selector", mcp.Description("Label selector, e.g. 'site=madrid,class=web'.")),
 		mcp.WithString("site", mcp.Description("Site name.")),
 		mcp.WithString("status", mcp.Description("up, down or unknown.")),
 		mcp.WithString("kind", mcp.Description("host, vm, k8s_node, storage, network_device or other.")),
@@ -56,7 +56,7 @@ func (h *Handler) RegisterFleetHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("The full card of one node of the fleet, by hostname or id, in one call: use it for questions like 'why is the agent of compute-n07 disconnected?'.\n\n"+
+		mcp.WithDescription("The full card of one node of the fleet, by hostname or id, in one call: use it for questions like 'why is the agent of web-07 disconnected?'.\n\n"+
 			"'statusReason' says in words why the node has its status (what watches it and what that saw; 'unknown' is NOT 'down'): start the answer from it.\n\n"+
 			"Returns: the node (status, last seen, IPs, site, labels by source, attributes, groups), its OpAMP agent (connected or not, since when, last heartbeat, versions, health reported by the supervisor), the health of the collector from its own metrics in the window (accepted/refused/sent/failed items, queue, CPU, memory, uptime, problems: dropping, queue_full, exporter_failing), and the last jobs of its site runner (access checks, remote installs, Ansible).\n\n"+
 			"Use bylonis_get_fleet_node_history for what changed on the node."),
@@ -258,7 +258,7 @@ func (h *Handler) fleetNodeID(ctx context.Context, client bylonisclient.Client, 
 	}
 	hostname := args.text("hostname")
 	if hostname == "" {
-		return "", fmt.Errorf(`Parameter validation failed: give "hostname" or "nodeId". Example: {"hostname": "compute-n07"}`)
+		return "", fmt.Errorf(`Parameter validation failed: give "hostname" or "nodeId". Example: {"hostname": "web-07"}`)
 	}
 	raw, err := client.GetFleet(ctx, "/api/v1/inventory/nodes", url.Values{"q": {hostname}, "limit": {"100"}})
 	if err != nil {

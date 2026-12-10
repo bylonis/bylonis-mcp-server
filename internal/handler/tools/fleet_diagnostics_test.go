@@ -15,20 +15,20 @@ import (
 	bylonisclient "github.com/bylonis/bylonis-mcp-server/internal/client"
 )
 
-const fleetDiagnosticDG2 = `{"id":"dg2","name":"compute-n07","nodeId":"n7","status":"ready","fromHost":true,"note":"sin métricas","error":"",
+const fleetDiagnosticDG2 = `{"id":"dg2","name":"web-07","nodeId":"n7","status":"ready","fromHost":true,"note":"sin métricas","error":"",
 "createdAt":"2026-11-02T21:00:00Z","createdBy":"admin@bylonis.ai","expiresAt":"2026-11-09T21:00:00Z","size":2048,
 "sectionInfo":[{"name":"agent","source":"server","size":20,"truncated":false},{"name":"supervisor_log","source":"host","size":40,"truncated":false}],
 "sections":[{"name":"agent","source":"server","content":"{\"status\": \"connected\"}","truncated":false},
 {"name":"supervisor_log","source":"host","content":"old line\nold line\nerror connecting: 401 Unauthorized","truncated":true},
-{"name":"connectivity","source":"host","content":"ByLonis (https://lumina.bylonis.ai): 200 en 0.2 s","truncated":false}]}`
+{"name":"connectivity","source":"host","content":"ByLonis (https://acme.bylonis.ai): 200 en 0.2 s","truncated":false}]}`
 
 func TestListFleetDiagnostics(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
-		"/api/v1/inventory/nodes":   `{"nodes":[{"id":"n7","hostname":"compute-n07"}],"total":1}`,
+		"/api/v1/inventory/nodes":   `{"nodes":[{"id":"n7","hostname":"web-07"}],"total":1}`,
 		"/api/v1/fleet/diagnostics": `[` + fleetDiagnosticDG2 + `]`,
 	})
 	h := newTestHandler(mock)
-	result, err := h.handleListFleetDiagnostics(testCtx(), makeToolRequest("bylonis_list_fleet_diagnostics", map[string]any{"hostname": "compute-n07"}))
+	result, err := h.handleListFleetDiagnostics(testCtx(), makeToolRequest("bylonis_list_fleet_diagnostics", map[string]any{"hostname": "web-07"}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
 	assert.EqualValues(t, 1, out["total"])
@@ -48,7 +48,7 @@ func TestListFleetDiagnostics(t *testing.T) {
 
 func TestGetFleetDiagnostic(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
-		"/api/v1/inventory/nodes":       `{"nodes":[{"id":"n7","hostname":"compute-n07"}],"total":1}`,
+		"/api/v1/inventory/nodes":       `{"nodes":[{"id":"n7","hostname":"web-07"}],"total":1}`,
 		"/api/v1/fleet/diagnostics":     `[{"id":"dg2"},{"id":"dg1"}]`,
 		"/api/v1/fleet/diagnostics/dg2": fleetDiagnosticDG2,
 	})
@@ -56,7 +56,7 @@ func TestGetFleetDiagnostic(t *testing.T) {
 
 	// The newest of the node, only some sections, cut: a log keeps its end.
 	result, err := h.handleGetFleetDiagnostic(testCtx(), makeToolRequest("bylonis_get_fleet_diagnostic", map[string]any{
-		"hostname": "compute-n07", "sections": "supervisor_log, connectivity", "maxChars": "30",
+		"hostname": "web-07", "sections": "supervisor_log, connectivity", "maxChars": "30",
 	}))
 	require.NoError(t, err)
 	out := resultJSON(t, result)
@@ -70,7 +70,7 @@ func TestGetFleetDiagnostic(t *testing.T) {
 	assert.Equal(t, true, log["truncated"])
 	assert.EqualValues(t, len("old line\nold line\nerror connecting: 401 Unauthorized")-30, log["omittedChars"])
 	connectivity := sections[1].(map[string]any)
-	assert.Equal(t, "ByLonis (https://lumina.bylonis.ai): 200 en 0.2 s"[:30], connectivity["content"], "the start of the rest")
+	assert.Equal(t, "ByLonis (https://acme.bylonis.ai): 200 en 0.2 s"[:30], connectivity["content"], "the start of the rest")
 	assert.Contains(t, *calls, "/api/v1/fleet/diagnostics/dg2?")
 
 	// By id, everything.
@@ -81,11 +81,11 @@ func TestGetFleetDiagnostic(t *testing.T) {
 
 func TestFleetDiagnosticErrors(t *testing.T) {
 	mock, _ := fleetAPI(t, map[string]string{
-		"/api/v1/inventory/nodes":   `{"nodes":[{"id":"n7","hostname":"compute-n07"}],"total":1}`,
+		"/api/v1/inventory/nodes":   `{"nodes":[{"id":"n7","hostname":"web-07"}],"total":1}`,
 		"/api/v1/fleet/diagnostics": `[]`,
 	})
 	h := newTestHandler(mock)
-	result, err := h.handleGetFleetDiagnostic(testCtx(), makeToolRequest("bylonis_get_fleet_diagnostic", map[string]any{"hostname": "compute-n07"}))
+	result, err := h.handleGetFleetDiagnostic(testCtx(), makeToolRequest("bylonis_get_fleet_diagnostic", map[string]any{"hostname": "web-07"}))
 	require.NoError(t, err)
 	require.True(t, result.IsError)
 	assert.Contains(t, toolText(result), "tab Diagnóstico", "no diagnostic: a person asks for one")

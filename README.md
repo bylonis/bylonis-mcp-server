@@ -105,11 +105,11 @@ The server's variables are listed under [Environment Variables](#environment-var
 "Search traces for the checkout service from the last hour"
 "Get details for trace ID abc123"
 "Create a dashboard with CPU and memory widgets"
-"Why is the agent of compute-n07 disconnected?"
+"Why is the agent of web-07 disconnected?"
 "What changed on storage-02 before yesterday's incident?"
 "Which alert rules make noise, and what hold would fix them?"
 "What is new in the logs of the API since yesterday?"
-"Is the collector of lumina-k3s up to date, and how is its upgrade going?"
+"Is the collector of madrid-k3s up to date, and how is its upgrade going?"
 ```
 
 ## Available Tools
