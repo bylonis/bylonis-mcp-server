@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -60,6 +61,9 @@ func (e ErrNotInThisVersion) Error() string {
 // notInThisVersion tells an answer of the web app (or a 404/405 of the router) from one of the API.
 func notInThisVersion(path string, raw json.RawMessage, err error) (json.RawMessage, error) {
 	if err != nil {
+		if errors.As(err, new(ErrNoSuchRoute)) {
+			return nil, ErrNotInThisVersion{Path: path}
+		}
 		message := err.Error()
 		if strings.HasPrefix(message, "unexpected status 404: 404 page not found") || strings.HasPrefix(message, "unexpected status 405") {
 			return nil, ErrNotInThisVersion{Path: path}

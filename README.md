@@ -482,7 +482,7 @@ Create a new alert rule in ByLonis via `POST /api/v2/rules`.
   - The older **v1** anomaly shape (top-level `evalWindow`/`frequency`, `condition.op`/`matchType`/`target`/`algorithm`/`seasonality`, no `thresholds`) is still accepted, with a window that is a multiple of 5m and a frequency between 1m and 5m.
 - **Tip**: Read MCP resources `bylonis://alert/instructions` and `bylonis://alert/examples` (ten canonical payloads plus a Cost Meter cumulative-budget example) before composing payloads. For `promql_rule`, also read `bylonis://promql/instructions` — OTel dotted metric names require the Prometheus 3.x UTF-8 quoted-selector form.
 - **`holdDuration`** (bylonis#594, any `ruleType`): how long the condition must hold before the alert fires, between `0s` and `24h`, like the `for` of Prometheus.
-- **Fleet rules**: rules with the label `fleet` belong to Inventario → Alertas. ByLonis rejects creating, updating or deleting them through the API with `400 fleet_managed_rule` (bylonis#589).
+- **Fleet rules**: rules with the label `fleet` belong to Fleet → Alerts. ByLonis rejects creating, updating or deleting them through the API with `400 fleet_managed_rule` (bylonis#589).
 
 #### `bylonis_update_alert`
 
@@ -645,7 +645,7 @@ person asks for in the card of the node.
   configurations, connectivity, and the logs of the supervisor and the collector. For a cluster, the output of
   the kubectl commands.
 - **Secrets:** ByLonis censors them (`<censurado>`).
-- **Permission and audit:** reading a diagnostic needs the permission `diagnose` (granted in Inventario → Permisos),
+- **Permission and audit:** reading a diagnostic needs the permission `diagnose` (granted in Fleet → Permissions),
   and ByLonis records the read in its audit.
 - **Parameters:**
   - `bylonis_get_fleet_diagnostic`: `diagnosticId`, or `hostname` / `nodeId` for the newest one of a node;
@@ -672,7 +672,7 @@ has to be upgraded for it.
 
 - `bylonis_list_flapping_rules` (bylonis#594): `days` (1–90, default 7). Per rule: alerts, share of short ones
   (under 5 minutes), median duration, current holdDuration, how many alerts each hold would have avoided, and
-  the suggestion of ByLonis. Rules of a fleet (`fleet: true`) are changed in Inventario → Alertas.
+  the suggestion of ByLonis. Rules of a fleet (`fleet: true`) are changed in Fleet → Alerts.
 - `bylonis_list_alert_acknowledgements` (bylonis#595): `ruleId`, `days` (1–90, default 30). Same field names as
   `bylonis_list_alerts`: `acknowledgedBy`, `acknowledgedAt`, `acknowledgementNote`.
 - `bylonis_list_maintenance_windows`: `ruleId` (the windows that cover it), `status`, `includeExpired`. The rules

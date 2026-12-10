@@ -97,7 +97,7 @@ func TestFleetDiagnosticErrors(t *testing.T) {
 	result, err = h.handleGetFleetDiagnostic(testCtx(), makeToolRequest("bylonis_get_fleet_diagnostic", map[string]any{"diagnosticId": "dg2"}))
 	require.NoError(t, err)
 	require.True(t, result.IsError)
-	assert.Contains(t, toolText(result), "Inventario → Permisos")
+	assert.Contains(t, toolText(result), "Fleet → Permissions")
 }
 
 func toolText(result *mcp.CallToolResult) string {

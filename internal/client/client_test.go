@@ -1819,3 +1819,21 @@ func TestUnwrapData(t *testing.T) {
 	assert.JSONEq(t, `[1,2]`, string(unwrapData(json.RawMessage(`{"status":"success","data":[1,2]}`))))
 	assert.JSONEq(t, `[1,2]`, string(unwrapData(json.RawMessage(`[1,2]`))))
 }
+
+// A route the backend does not have falls through to the web app (200 with its HTML page): the tool gets an
+// error that says so, not the page as data (bylonis#1658).
+func TestDoRequest_WebPageInsteadOfJSONIsAnError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(`<!doctype html><html><head></head><body></body></html>`))
+	}))
+	defer srv.Close()
+
+	c := NewClient(logpkg.New("error"), srv.URL, "test-key", "BYLONIS-API-KEY", nil)
+
+	_, err := c.ListServices(context.Background(), "1", "2")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "/api/v2/services")
+	assert.Contains(t, err.Error(), "does not have that API route")
+	assert.ErrorAs(t, err, new(ErrNoSuchRoute))
+}

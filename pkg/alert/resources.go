@@ -276,7 +276,7 @@ A general evaluation kind, independent of signal/source — use it for any perio
 
 ## Fleet rules (label fleet)
 
-Rules with the label fleet are written by the inventory of Fleet Control (Inventario → Alertas). ByLonis rejects creating, updating or deleting one from here with 400 fleet_managed_rule, and also adding or removing that label. To change one, tell the user to do it in Inventario → Alertas.
+Rules with the label fleet are written by the inventory of Fleet Control (Fleet → Alerts). ByLonis rejects creating, updating or deleting one from here with 400 fleet_managed_rule, and also adding or removing that label. To change one, tell the user to do it in Fleet → Alerts.
 
 ## Labels & Routing
 

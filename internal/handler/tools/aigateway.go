@@ -2,7 +2,7 @@ package tools
 
 // The AI Gateway of ByLonis (bylonis#1348): how much each team, application and model uses, what each budget has
 // spent in its window, and the state of the pool of provider accounts, read only, so IA OPS and other agents answer «who spends the most on AI this week?» or «is
-// any account of the pool down?» without the operator opening Ajustes → AI Gateway. Never a credential: the pool
+// any account of the pool down?» without the operator opening Settings → AI Gateway. Never a credential: the pool
 // tool leaves out even the last four characters the API shows.
 
 import (

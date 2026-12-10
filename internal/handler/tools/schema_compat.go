@@ -36,8 +36,20 @@ var schemaArrayFields = map[string]struct{}{
 	"prefixItems": {},
 }
 
+// reachesOutside are the tools that act beyond the ByLonis instance: the notification channels send a test
+// message to the channel, check_playbook runs on the nodes of the customer and IA OPS asks a language model.
+var reachesOutside = map[string]bool{
+	"bylonis_create_notification_channel": true,
+	"bylonis_update_notification_channel": true,
+	"bylonis_check_playbook":              true,
+	"bylonis_ask_ia_ops":                  true,
+}
+
 func addTool(s *server.MCPServer, tool mcp.Tool, handler server.ToolHandlerFunc) {
 	normalizeToolSchemas(&tool)
+	// The rest only read or change the objects of the ByLonis instance they are connected to, a closed domain;
+	// mcp.NewTool marks every tool open-world by default.
+	tool.Annotations.OpenWorldHint = mcp.ToBoolPtr(reachesOutside[tool.Name])
 	s.AddTool(tool, handler)
 }
 

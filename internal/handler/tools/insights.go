@@ -60,7 +60,7 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 			"Per rule: alerts, shortAlerts and shortPercent, medianMinutes (how long its alerts last), holdMinutes (the holdDuration it has now), fleet (true for a rule of a fleet), "+
 			"holdOptions (for each wait before firing, how many of its alerts it would have avoided) and suggestions (kind 'hold' with the minutes ByLonis proposes, 'sql' when the query itself should change).\n\n"+
 			"To apply a hold, read the rule with bylonis_get_alert and send it whole to bylonis_update_alert with holdDuration (e.g. '10m'); a field left out is lost. Change a rule only when the user asks. "+
-			"A rule with fleet=true is managed by its fleet and ByLonis refuses to change it: say that it is changed in Inventario → Alertas.",
+			"A rule with fleet=true is managed by its fleet and ByLonis refuses to change it: say that it is changed in Fleet → Alerts.",
 		mcp.WithString("days", mcp.Description("Days to look at, 1 to 90. Default 7."))),
 		h.handleListFlappingRules)
 

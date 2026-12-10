@@ -22,7 +22,7 @@ import (
 // finer permissions). Natural-language themes (prompt) are bylonis#931 and are not available yet.
 
 // promptUnsupported is the answer to a prompt, until bylonis#931.
-const promptUnsupported = "natural-language themes are not available yet (bylonis#931): describe the theme with base_color, palette_from_image and/or personality instead"
+const promptUnsupported = "natural-language themes are not available yet: describe the theme with base_color, palette_from_image and/or personality instead"
 
 func (h *Handler) RegisterThemeHandlers(s *server.MCPServer) {
 	h.logger.Debug("Registering theme handlers")
@@ -34,14 +34,15 @@ func (h *Handler) RegisterThemeHandlers(s *server.MCPServer) {
 	}
 	// Generating, patching and validating are POSTs that save nothing.
 	dryRun := readOnly
+	// Saving with a theme_id overwrites that theme: destructive.
 	write := func(name, description string, options ...mcp.ToolOption) mcp.Tool {
-		return mcp.NewTool(name, append([]mcp.ToolOption{mcp.WithReadOnlyHintAnnotation(false), mcp.WithDestructiveHintAnnotation(false),
+		return mcp.NewTool(name, append([]mcp.ToolOption{mcp.WithReadOnlyHintAnnotation(false), mcp.WithDestructiveHintAnnotation(true),
 			searchContext, mcp.WithDescription(description)}, options...)...)
 	}
 	themeObject := func(name, description string, options ...mcp.PropertyOption) mcp.ToolOption {
 		return mcp.WithObject(name, append([]mcp.PropertyOption{mcp.AdditionalProperties(true), mcp.Description(description)}, options...)...)
 	}
-	prompt := mcp.WithString("prompt", mcp.Description("Not available yet (bylonis#931): a natural-language description is rejected. Leave it empty."))
+	prompt := mcp.WithString("prompt", mcp.Description("Not available yet: a natural-language description is rejected. Leave it empty."))
 
 	addTool(s, readOnly("bylonis_get_design_surface",
 		"Describes what a theme of ByLonis is made of, before generating or editing one: the modes (light, dark), the 48 semantic color tokens with their group (surfaces, text, accent, status, charts), the personalities of the generator, the contrast pairs with their WCAG 2.1 minimum, the accepted color formats (#rrggbb, #rrggbbaa, oklch(L C H[/A])) and the built-in themes."),
@@ -144,7 +145,7 @@ func (h *Handler) themeError(ctx context.Context, tool string, err error) (*mcp.
 	message := err.Error()
 	switch {
 	case strings.Contains(message, "status 403"):
-		message += " — this needs the API key of an administrator (a service account with the admin role); finer permissions arrive with bylonis#644"
+		message += " — this needs the API key of an administrator (a service account with the admin role)"
 	case strings.Contains(message, "theme_prompt_unsupported"):
 		message = promptUnsupported
 	case strings.Contains(message, "status 404"):

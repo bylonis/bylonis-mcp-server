@@ -77,7 +77,9 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 
 	createAlertTool := mcp.NewTool(
 		"bylonis_create_alert",
-		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithReadOnlyHintAnnotation(false),
+		mcp.WithDestructiveHintAnnotation(false),
+		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithDescription(
 			"Creates a new alert rule in ByLonis (POST /api/v2/rules).\n\n"+
 				"SCHEMA — pick based on ruleType:\n"+
@@ -95,7 +97,7 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 				"If no suitable channel exists, use bylonis_create_notification_channel first.\n\n"+
 				"Supports all alert types (metrics, logs, traces, exceptions) and rule types (threshold, promql, anomaly).\n"+
 				"To fire only when the problem lasts (e.g. 'only if it stays down 10 minutes'), set holdDuration (0s–24h): until then the alert is pending and nothing is sent.\n"+
-				"Do not create rules with the label fleet: ByLonis rejects them (fleet_managed_rule); those come from Inventario → Alertas.\n"+
+				"Do not create rules with the label fleet: ByLonis rejects them (fleet_managed_rule); those come from Fleet → Alerts.\n"+
 				"Labels enable routing policies — always set labels.severity (critical, error, warning, or info) to match your highest threshold tier, and add team/service labels for routing.",
 		),
 		mcp.WithInputSchema[types.CreateAlertInput](),
@@ -104,14 +106,16 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 
 	updateAlertTool := mcp.NewTool(
 		"bylonis_update_alert",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithDescription(
 			"Updates an existing alert rule in ByLonis (PUT /api/v2/rules/{ruleId}). Replaces the full rule configuration.\n\n"+
 				"CRITICAL: Read bylonis://alert/instructions and bylonis://alert/examples before generating the payload. "+
 				"When ruleType=promql_rule, also read bylonis://promql/instructions — OTel dotted metric names require the Prometheus 3.x UTF-8 quoted-selector form. "+
 				"Always fetch the current rule with bylonis_get_alert first and merge changes on top of it — PUT replaces the full rule: a field left out, such as holdDuration, is lost.\n\n"+
 				"FLEET RULES: a rule with the label fleet is managed by the inventory of Fleet Control. ByLonis rejects updating it, or removing that label, with 400 fleet_managed_rule. "+
-				"Do not try: tell the user to change it in Inventario → Alertas.\n\n"+
+				"Do not try: tell the user to change it in Fleet → Alerts.\n\n"+
 				"The rule payload is the same shape as bylonis_create_alert. All the same validation rules apply, including "+
 				"the notification-channel presence check.",
 		),
@@ -121,12 +125,14 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 
 	deleteAlertTool := mcp.NewTool(
 		"bylonis_delete_alert",
+		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
+		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithString("ruleId", mcp.Required(), mcp.Description("UUIDv7 of the alert rule to delete. The server validates the UUID format and returns invalid_input on bad values.")),
 		mcp.WithDescription("Deletes an alert rule by ID (DELETE /api/v2/rules/{ruleId}). Irreversible. Confirm with the user before calling.\n\n"+
 			"If the rule is firing, its channels get the resolved notification and its alerts are closed in the history. "+
-			"A rule with the label fleet cannot be deleted here (400 fleet_managed_rule): it is removed in Inventario → Alertas."),
+			"A rule with the label fleet cannot be deleted here (400 fleet_managed_rule): it is removed in Fleet → Alerts."),
 	)
 	addTool(s, deleteAlertTool, h.handleDeleteAlert)
 

@@ -22,7 +22,7 @@ func (h *Handler) registerFleetUpgradeHandlers(s *server.MCPServer, readOnly fun
 	addTool(s, readOnly("bylonis_list_collector_versions",
 		"Lists the versions of the collector (otelcol-contrib) the fleets can run, newest first: per version its status (current, previous, obsolete or vulnerable), supervisorVersion, releasedAt, notes and notesUrl, and its security advisories. "+
 			"Also gives per fleet the version it runs (collectorVersion), its policy (versionPolicy: latest, or pinned to pinnedVersion), the version it should run (targetVersion) and versionStatus.\n\n"+
-			"Use it for 'which version does the collector run?', 'is it vulnerable?' or 'is there a newer one?'. Upgrading is for a person in ByLonis (Fleet → Versiones); bylonis_list_fleet_upgrades tells how an upgrade goes."),
+			"Use it for 'which version does the collector run?', 'is it vulnerable?' or 'is there a newer one?'. Upgrading is for a person in ByLonis (Fleet → Fleets → the fleet → Versions); bylonis_list_fleet_upgrades tells how an upgrade goes."),
 		h.handleListCollectorVersions)
 
 	addTool(s, readOnly("bylonis_list_fleet_upgrades",
