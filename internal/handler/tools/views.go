@@ -40,7 +40,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("List ByLonis saved Explorer views for a given sourcePage. A saved view is a reusable Explorer query (filters, aggregations, panel type) — supported for the Logs, Traces, and Metrics Explorer pages. "+
+		mcp.WithDescription("List ByLoniS saved Explorer views for a given sourcePage. A saved view is a reusable Explorer query (filters, aggregations, panel type) — supported for the Logs, Traces, and Metrics Explorer pages. "+
 			"IMPORTANT: Supports pagination via 'limit' and 'offset'. The response includes 'pagination' with 'total', 'hasMore', and 'nextOffset'. When searching for a specific view, ALWAYS check 'pagination.hasMore' — if true, continue paging with 'nextOffset' until you find the item or 'hasMore' is false. Never conclude a view doesn't exist until you've checked all pages. Default: limit=50, offset=0."),
 		mcp.WithString("sourcePage", mcp.Required(), mcp.Description(`Required. Which Explorer to list views for. One of: "traces", "logs", "metrics".`)),
 		mcp.WithString("name", mcp.Description("Optional partial-match filter on view name (applied server-side).")),
@@ -54,7 +54,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("Fetch a single ByLonis saved view by UUID. Use the returned object as the base for bylonis_update_view — the update is a full-body replace."),
+		mcp.WithDescription("Fetch a single ByLoniS saved view by UUID. Use the returned object as the base for bylonis_update_view — the update is a full-body replace."),
 		mcp.WithString("viewId", mcp.Required(), mcp.Description("Saved view UUID. Use bylonis_list_views to discover IDs.")),
 	)
 	addTool(s, getTool, h.handleGetView)
@@ -65,7 +65,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"Create a new ByLonis saved Explorer view.\n\n"+
+			"Create a new ByLoniS saved Explorer view.\n\n"+
 				"CRITICAL: You MUST read these resources BEFORE composing a payload:\n"+
 				"1. bylonis://view/instructions — REQUIRED: SavedView field schema and sourcePage rules\n"+
 				"2. bylonis://view/examples — REQUIRED: full working payloads for traces/logs/metrics\n\n"+
@@ -88,7 +88,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"Replace an existing ByLonis saved view (HTTP PUT — full body replace).\n\n"+
+			"Replace an existing ByLoniS saved view (HTTP PUT — full body replace).\n\n"+
 				"CRITICAL: You MUST read these resources BEFORE composing a payload:\n"+
 				"1. bylonis://view/instructions — REQUIRED: SavedView field schema and sourcePage rules\n"+
 				"2. bylonis://view/examples — REQUIRED: full working payloads for traces/logs/metrics\n\n"+
@@ -113,7 +113,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("Permanently delete a ByLonis saved view by UUID. This cannot be undone."),
+		mcp.WithDescription("Permanently delete a ByLoniS saved view by UUID. This cannot be undone."),
 		mcp.WithString("viewId", mcp.Required(), mcp.Description("UUID of the view to delete.")),
 	)
 	addTool(s, deleteTool, h.handleDeleteView)
@@ -121,7 +121,7 @@ func (h *Handler) RegisterViewHandlers(s *server.MCPServer) {
 	viewInstructions := mcp.NewResource(
 		"bylonis://view/instructions",
 		"Saved View Instructions",
-		mcp.WithResourceDescription("ByLonis saved-view schema: SavedView fields, sourcePage values, compositeQuery rules, and the GET-then-PUT update flow."),
+		mcp.WithResourceDescription("ByLoniS saved-view schema: SavedView fields, sourcePage values, compositeQuery rules, and the GET-then-PUT update flow."),
 		mcp.WithMIMEType("text/markdown"),
 	)
 	s.AddResource(viewInstructions, func(ctx context.Context, req mcp.ReadResourceRequest) ([]mcp.ResourceContents, error) {

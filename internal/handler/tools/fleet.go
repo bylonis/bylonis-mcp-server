@@ -416,7 +416,7 @@ func (h *Handler) fleetStatusReason(ctx context.Context, client bylonisclient.Cl
 		case lastSeen == "":
 			return "Its status is unknown, not down: no data of its collector has ever arrived. Install the agent on it (remote install from its card, or the installer)." + opamp
 		default:
-			return "Down since " + orUnknown(since) + ": the data of its collector stopped at " + lastSeen + "; the collector, its supervisor or the machine stopped, or it cannot reach ByLonis." + opamp
+			return "Down since " + orUnknown(since) + ": the data of its collector stopped at " + lastSeen + "; the collector, its supervisor or the machine stopped, or it cannot reach ByLoniS." + opamp
 		}
 	case "icmp", "tcp":
 		check := "ping"

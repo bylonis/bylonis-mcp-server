@@ -13,7 +13,7 @@ func TestAuthorizePageDoesNotMentionSigNoz(t *testing.T) {
 	data := authorizeTemplateData{
 		ClientName:   "Example client",
 		ByLonisURL:   "https://acme.example",
-		ErrorMessage: "Enter your ByLonis API key to continue.",
+		ErrorMessage: "Enter your ByLoniS API key to continue.",
 	}
 	if err := authorizePageTemplate.Execute(&buf, data); err != nil {
 		t.Fatalf("render authorize page: %v", err)
@@ -22,7 +22,7 @@ func TestAuthorizePageDoesNotMentionSigNoz(t *testing.T) {
 	if strings.Contains(strings.ToLower(page), "signoz") {
 		t.Fatalf("authorize page mentions SigNoz:\n%s", page)
 	}
-	for _, want := range []string{"ByLonis", `name="bylonis_url"`} {
+	for _, want := range []string{"ByLoniS", `name="bylonis_url"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("authorize page should contain %q", want)
 		}

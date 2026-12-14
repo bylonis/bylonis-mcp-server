@@ -74,7 +74,7 @@ func TestListAlertAcknowledgements(t *testing.T) {
 	assert.Equal(t, "lo miro yo", ack["acknowledgementNote"])
 	assert.Equal(t, "2026-11-17T10:00:00Z", ack["acknowledgedAt"])
 	assert.NotContains(t, ack, "orgId")
-	assert.Equal(t, []string{"/api/v2/alert_acknowledgements?ruleId=r1"}, *calls, "ByLonis picks the days")
+	assert.Equal(t, []string{"/api/v2/alert_acknowledgements?ruleId=r1"}, *calls, "ByLoniS picks the days")
 }
 
 func TestListMaintenanceWindows(t *testing.T) {
@@ -160,7 +160,7 @@ func TestGetLogPatterns(t *testing.T) {
 
 	sent := map[string]any{}
 	require.NoError(t, json.Unmarshal([]byte((*bodies)[0]), &sent))
-	assert.EqualValues(t, 86400, sent["compareShift"], "ByLonis takes the shift in seconds")
+	assert.EqualValues(t, 86400, sent["compareShift"], "ByLoniS takes the shift in seconds")
 	assert.EqualValues(t, map[string]any{"expression": "service.name = 'api'"}, sent["filter"])
 	assert.EqualValues(t, 20, sent["limit"])
 	assert.EqualValues(t, 1794866400000, sent["start"])

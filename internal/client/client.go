@@ -49,7 +49,7 @@ const (
 	analyticsIdentityCacheTTL = 10 * time.Minute
 )
 
-var ErrUnauthorized = errors.New("ByLonis credentials rejected")
+var ErrUnauthorized = errors.New("ByLoniS credentials rejected")
 
 // AnalyticsIdentity is the identity tuple used for analytics attribution.
 // UserID holds the service-account ID for API-key sessions, or the ByLonis
@@ -61,6 +61,9 @@ type AnalyticsIdentity struct {
 	Name      string
 	Email     string
 	Principal string
+	// Roles are the names of the roles of the user or service account (bylonis#1776). Empty when ByLonis did not
+	// say, which callers must read as "unknown", never as "no permissions".
+	Roles []string
 }
 
 type ByLonis struct {
@@ -148,9 +151,9 @@ func (s *ByLonis) ValidateCredentials(ctx context.Context) error {
 	userURL := fmt.Sprintf("%s/api/v2/users/me", s.baseURL)
 	status, body, err := s.doValidationRequest(ctx, userURL)
 	if err != nil {
-		s.logger.ErrorContext(ctx, "ByLonis credential validation request failed",
+		s.logger.ErrorContext(ctx, "ByLoniS credential validation request failed",
 			slog.String("url", userURL), logpkg.ErrAttr(err))
-		return fmt.Errorf("failed to reach ByLonis API: %w", err)
+		return fmt.Errorf("failed to reach ByLoniS API: %w", err)
 	}
 
 	// 404 means the key is a service-account key; validate via service account endpoint.
@@ -160,9 +163,9 @@ func (s *ByLonis) ValidateCredentials(ctx context.Context) error {
 		saURL := fmt.Sprintf("%s/api/v1/service_accounts/me", s.baseURL)
 		status, body, err = s.doValidationRequest(ctx, saURL)
 		if err != nil {
-			s.logger.ErrorContext(ctx, "ByLonis credential validation request failed",
+			s.logger.ErrorContext(ctx, "ByLoniS credential validation request failed",
 				slog.String("url", saURL), logpkg.ErrAttr(err))
-			return fmt.Errorf("failed to reach ByLonis API: %w", err)
+			return fmt.Errorf("failed to reach ByLoniS API: %w", err)
 		}
 	}
 
@@ -217,9 +220,9 @@ func (s *ByLonis) fetchAnalyticsIdentity(ctx context.Context) (*AnalyticsIdentit
 	reqURL := fmt.Sprintf("%s%s", s.baseURL, endpoint)
 	status, body, err := s.doValidationRequest(ctx, reqURL)
 	if err != nil {
-		s.logger.ErrorContext(ctx, "ByLonis analytics identity request failed",
+		s.logger.ErrorContext(ctx, "ByLoniS analytics identity request failed",
 			slog.String("url", reqURL), logpkg.ErrAttr(err))
-		return nil, fmt.Errorf("failed to reach ByLonis API: %w", err)
+		return nil, fmt.Errorf("failed to reach ByLoniS API: %w", err)
 	}
 	if status != http.StatusOK {
 		return nil, s.evaluateValidationResponse(ctx, status, body)
@@ -235,12 +238,21 @@ func (s *ByLonis) fetchAnalyticsIdentity(ctx context.Context) (*AnalyticsIdentit
 
 type analyticsIdentityResponse struct {
 	Data struct {
-		ID          string `json:"id"`
-		Email       string `json:"email"`
-		OrgID       string `json:"orgId"`
-		Name        string `json:"name"`        // service_accounts/me
-		DisplayName string `json:"displayName"` // users/me
+		ID          string     `json:"id"`
+		Email       string     `json:"email"`
+		OrgID       string     `json:"orgId"`
+		Name        string     `json:"name"`        // service_accounts/me
+		DisplayName string     `json:"displayName"` // users/me
+		UserRoles   []roleLink `json:"userRoles"`
+		SARoles     []roleLink `json:"serviceAccountRoles"`
 	} `json:"data"`
+}
+
+// roleLink is an assignment of a role, as users/me and service_accounts/me list it.
+type roleLink struct {
+	Role *struct {
+		Name string `json:"name"`
+	} `json:"role"`
 }
 
 func parseAnalyticsIdentity(body []byte, principal string) (*AnalyticsIdentity, error) {
@@ -260,7 +272,15 @@ func parseAnalyticsIdentity(body []byte, principal string) (*AnalyticsIdentity, 
 		name = resp.Data.DisplayName
 	}
 
+	var roles []string
+	for _, link := range append(append([]roleLink{}, resp.Data.UserRoles...), resp.Data.SARoles...) {
+		if link.Role != nil && link.Role.Name != "" {
+			roles = append(roles, link.Role.Name)
+		}
+	}
+
 	return &AnalyticsIdentity{
+		Roles:     roles,
 		OrgID:     resp.Data.OrgID,
 		UserID:    resp.Data.ID,
 		Name:      name,
@@ -310,11 +330,11 @@ func (s *ByLonis) evaluateValidationResponse(ctx context.Context, status int, bo
 	case http.StatusOK:
 		return nil
 	case http.StatusUnauthorized, http.StatusForbidden:
-		s.logger.WarnContext(ctx, "ByLonis credential validation failed", slog.Int("status", status))
+		s.logger.WarnContext(ctx, "ByLoniS credential validation failed", slog.Int("status", status))
 		return fmt.Errorf("%w: status %d", ErrUnauthorized, status)
 	default:
 		truncatedBody := logpkg.TruncBody(body)
-		s.logger.WarnContext(ctx, "ByLonis credential validation returned unexpected status",
+		s.logger.WarnContext(ctx, "ByLoniS credential validation returned unexpected status",
 			slog.Int("status", status),
 			slog.String("response", truncatedBody))
 		return fmt.Errorf("unexpected status %d: %s", status, truncatedBody)
@@ -421,7 +441,7 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 			// A route the backend does not have falls through to the web app, which answers 200 with its
 			// HTML page: say so instead of handing the page to the tool as if it were data.
 			if strings.HasPrefix(strings.ToLower(strings.TrimSpace(resp.Header.Get(ContentType))), "text/html") {
-				s.logger.WarnContext(ctx, "ByLonis answered with a web page instead of JSON", slog.String("url", reqURL))
+				s.logger.WarnContext(ctx, "ByLoniS answered with a web page instead of JSON", slog.String("url", reqURL))
 				return nil, ErrNoSuchRoute{Path: req.URL.Path}
 			}
 			return respBody, nil
@@ -457,7 +477,7 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 		if retryable {
 			attrs = append(attrs, slog.Bool("retries_exhausted", true))
 		}
-		s.logger.WarnContext(ctx, "ByLonis request returned unexpected status", attrs...)
+		s.logger.WarnContext(ctx, "ByLoniS request returned unexpected status", attrs...)
 		return nil, fmt.Errorf("unexpected status %d: %s", resp.StatusCode, truncatedBody)
 	}
 
@@ -469,7 +489,7 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 type ErrNoSuchRoute struct{ Path string }
 
 func (e ErrNoSuchRoute) Error() string {
-	return fmt.Sprintf("ByLonis answered %s with a web page, not with data: this ByLonis does not have that API route; the versions of the MCP server and of ByLonis do not match", e.Path)
+	return fmt.Sprintf("ByLoniS answered %s with a web page, not with data: this ByLoniS does not have that API route; the versions of the MCP server and of ByLoniS do not match", e.Path)
 }
 
 func isRetryableStatus(code int) bool {
@@ -504,13 +524,13 @@ func (s *ByLonis) ListAlerts(ctx context.Context, params types.ListAlertsParams)
 	if qp := params.QueryParams(); len(qp) > 0 {
 		reqURL += "?" + qp.Encode()
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching alerts from ByLonis", slog.String("url", reqURL))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching alerts from ByLoniS", slog.String("url", reqURL))
 	return s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 }
 
 func (s *ByLonis) ListAlertRules(ctx context.Context) (json.RawMessage, error) {
 	reqURL := fmt.Sprintf("%s/api/v2/rules", s.baseURL)
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching alert rules from ByLonis", slog.String("url", reqURL))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching alert rules from ByLoniS", slog.String("url", reqURL))
 	return s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 }
 
@@ -526,7 +546,7 @@ func (s *ByLonis) GetAlertByRuleID(ctx context.Context, ruleID string) (json.Raw
 func (s *ByLonis) ListDashboards(ctx context.Context) (json.RawMessage, error) {
 	ctx = s.ensureTenantContext(ctx)
 	reqURL := fmt.Sprintf("%s/api/v1/dashboards", s.baseURL)
-	s.logger.DebugContext(ctx, "Fetching dashboards from ByLonis")
+	s.logger.DebugContext(ctx, "Fetching dashboards from ByLoniS")
 
 	body, err := s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 	if err != nil {
@@ -599,7 +619,7 @@ func (s *ByLonis) ListServices(ctx context.Context, start, end string) (json.Raw
 	payload := map[string]any{"start": start, "end": end, "tags": []any{}}
 	bodyBytes, _ := json.Marshal(payload)
 
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching services from ByLonis",
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching services from ByLoniS",
 		slog.String("start", start), slog.String("end", end))
 	body, err := s.doRequest(ctx, http.MethodPost, reqURL, bytes.NewReader(bodyBytes), DefaultQueryTimeout)
 	if err != nil {
@@ -883,7 +903,7 @@ const ChannelWriteTimeout = 30 * time.Second
 
 func (s *ByLonis) ListNotificationChannels(ctx context.Context) (json.RawMessage, error) {
 	reqURL := fmt.Sprintf("%s/api/v1/channels", s.baseURL)
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching notification channels from ByLonis")
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching notification channels from ByLoniS")
 	return s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 }
 

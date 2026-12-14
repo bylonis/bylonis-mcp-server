@@ -210,7 +210,7 @@ func (h *Handler) HandleAuthorizeSubmit(w http.ResponseWriter, r *http.Request) 
 			CodeChallengeMethod: params.CodeChallengeMethod,
 			Scope:               params.Scope,
 			ByLonisURL:          bylonisURL,
-			ErrorMessage:        "Enter your ByLonis API key to continue.",
+			ErrorMessage:        "Enter your ByLoniS API key to continue.",
 			ErrorCode:           "invalid_request",
 		})
 		return
@@ -226,7 +226,7 @@ func (h *Handler) HandleAuthorizeSubmit(w http.ResponseWriter, r *http.Request) 
 			CodeChallengeMethod: params.CodeChallengeMethod,
 			Scope:               params.Scope,
 			ByLonisURL:          bylonisURL,
-			ErrorMessage:        "Enter a valid ByLonis URL, for example your-tenant.bylonis.ai.",
+			ErrorMessage:        "Enter a valid ByLoniS URL, for example your-tenant.bylonis.ai.",
 			ErrorCode:           "invalid_request",
 		})
 		return
@@ -263,7 +263,7 @@ func (h *Handler) HandleAuthorizeSubmit(w http.ResponseWriter, r *http.Request) 
 				CodeChallengeMethod: params.CodeChallengeMethod,
 				Scope:               params.Scope,
 				ByLonisURL:          normalizedURL,
-				ErrorMessage:        "We couldn't sign in to that ByLonis instance. Check the URL and API key, then try again.",
+				ErrorMessage:        "We couldn't sign in to that ByLoniS instance. Check the URL and API key, then try again.",
 				ErrorCode:           "access_denied",
 			})
 		default:
@@ -276,7 +276,7 @@ func (h *Handler) HandleAuthorizeSubmit(w http.ResponseWriter, r *http.Request) 
 				CodeChallengeMethod: params.CodeChallengeMethod,
 				Scope:               params.Scope,
 				ByLonisURL:          normalizedURL,
-				ErrorMessage:        "We couldn't reach that ByLonis instance. Check the URL and try again.",
+				ErrorMessage:        "We couldn't reach that ByLoniS instance. Check the URL and try again.",
 				ErrorCode:           "temporarily_unavailable",
 			})
 		}

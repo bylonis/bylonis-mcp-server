@@ -81,14 +81,14 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithDescription(
-			"Creates a new alert rule in ByLonis (POST /api/v2/rules).\n\n"+
+			"Creates a new alert rule in ByLoniS (POST /api/v2/rules).\n\n"+
 				"SCHEMA — pick based on ruleType:\n"+
 				"- threshold_rule / promql_rule → v2alpha1 with structured condition.thresholds (per-tier channel routing), evaluation block, notificationSettings.\n"+
 				"- anomaly_rule → v2alpha1 with condition.thresholds.kind=anomaly: per tier z (deviations, 2 high / 3 medium / 4 low sensitivity), direction (up/down/both), minAnomalous (N of the M points of the window) and optional recoveryZ; condition.seasonality (none/hourly/daily/weekly) and optional condition.anomaly {resolution 5m|1h, minExpected, acceptLevelShiftAfter, baselineFrom}; rolling evaluation with evalWindow a multiple of the resolution and frequency between 1m and the resolution (default 15m every 5m). Works on metrics, logs and traces builder queries. The older v1 shape (top-level evalWindow/frequency, condition.op/matchType/target) is still accepted.\n\n"+
 				"CRITICAL: You MUST read these resources BEFORE generating any alert payload:\n"+
 				"1. bylonis://alert/instructions — REQUIRED: Alert structure, field descriptions, valid values\n"+
 				"2. bylonis://alert/examples — REQUIRED: canonical payloads covering metric/logs/traces threshold, PromQL, anomaly (kind anomaly, plus the older v1 shape), tiered thresholds, formula, full notificationSettings, and a Cost Meter cumulative-budget alert.\n"+
-				"3. bylonis://promql/instructions — REQUIRED when ruleType=promql_rule: ByLonis needs the Prometheus 3.x UTF-8 quoted-selector form ({\"metric.name.with.dots\"}) for OTel metric names. Underscored / __name__ / bare-dotted forms return no data.\n\n"+
+				"3. bylonis://promql/instructions — REQUIRED when ruleType=promql_rule: ByLoniS needs the Prometheus 3.x UTF-8 quoted-selector form ({\"metric.name.with.dots\"}) for OTel metric names. Underscored / __name__ / bare-dotted forms return no data.\n\n"+
 				"RECOMMENDED: Use bylonis_get_alert on an existing alert to study the exact structure.\n\n"+
 				"NOTIFICATION CHANNELS: At least one notification channel is required. "+
 				"If the user explicitly names a channel, use it directly. "+
@@ -97,7 +97,7 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 				"If no suitable channel exists, use bylonis_create_notification_channel first.\n\n"+
 				"Supports all alert types (metrics, logs, traces, exceptions) and rule types (threshold, promql, anomaly).\n"+
 				"To fire only when the problem lasts (e.g. 'only if it stays down 10 minutes'), set holdDuration (0s–24h): until then the alert is pending and nothing is sent.\n"+
-				"Do not create rules with the label fleet: ByLonis rejects them (fleet_managed_rule); those come from Fleet → Alerts.\n"+
+				"Do not create rules with the label fleet: ByLoniS rejects them (fleet_managed_rule); those come from Fleet → Alerts.\n"+
 				"Labels enable routing policies — always set labels.severity (critical, error, warning, or info) to match your highest threshold tier, and add team/service labels for routing.",
 		),
 		mcp.WithInputSchema[types.CreateAlertInput](),
@@ -110,11 +110,11 @@ func (h *Handler) RegisterAlertsHandlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithDescription(
-			"Updates an existing alert rule in ByLonis (PUT /api/v2/rules/{ruleId}). Replaces the full rule configuration.\n\n"+
+			"Updates an existing alert rule in ByLoniS (PUT /api/v2/rules/{ruleId}). Replaces the full rule configuration.\n\n"+
 				"CRITICAL: Read bylonis://alert/instructions and bylonis://alert/examples before generating the payload. "+
 				"When ruleType=promql_rule, also read bylonis://promql/instructions — OTel dotted metric names require the Prometheus 3.x UTF-8 quoted-selector form. "+
 				"Always fetch the current rule with bylonis_get_alert first and merge changes on top of it — PUT replaces the full rule: a field left out, such as holdDuration, is lost.\n\n"+
-				"FLEET RULES: a rule with the label fleet is managed by the inventory of Fleet Control. ByLonis rejects updating it, or removing that label, with 400 fleet_managed_rule. "+
+				"FLEET RULES: a rule with the label fleet is managed by the inventory of Fleet Control. ByLoniS rejects updating it, or removing that label, with 400 fleet_managed_rule. "+
 				"Do not try: tell the user to change it in Fleet → Alerts.\n\n"+
 				"The rule payload is the same shape as bylonis_create_alert. All the same validation rules apply, including "+
 				"the notification-channel presence check.",
@@ -416,8 +416,8 @@ func (h *Handler) handleCreateAlert(ctx context.Context, req mcp.CallToolRequest
 
 	data, err := client.CreateAlertRule(ctx, cleanJSON)
 	if err != nil {
-		h.logger.ErrorContext(ctx, "Failed to create alert rule in ByLonis", logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		h.logger.ErrorContext(ctx, "Failed to create alert rule in ByLoniS", logpkg.ErrAttr(err))
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 
 	return mcp.NewToolResultText(string(data)), nil
@@ -451,8 +451,8 @@ func (h *Handler) handleUpdateAlert(ctx context.Context, req mcp.CallToolRequest
 	}
 
 	if err := client.UpdateAlertRule(ctx, ruleID, cleanJSON); err != nil {
-		h.logger.ErrorContext(ctx, "Failed to update alert rule in ByLonis", slog.String("ruleId", ruleID), logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		h.logger.ErrorContext(ctx, "Failed to update alert rule in ByLoniS", slog.String("ruleId", ruleID), logpkg.ErrAttr(err))
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 
 	return mcp.NewToolResultText(fmt.Sprintf(`{"status":"success","ruleId":%q}`, ruleID)), nil
@@ -468,7 +468,7 @@ func (h *Handler) handleDeleteAlert(ctx context.Context, req mcp.CallToolRequest
 		return mcp.NewToolResultError(`Parameter validation failed: "ruleId" is required.`), nil
 	}
 	if !util.IsUUIDv7(ruleID) {
-		return mcp.NewToolResultError(fmt.Sprintf(`Invalid "ruleId": %q is not a UUIDv7. The ByLonis API will reject this with invalid_input.`, ruleID)), nil
+		return mcp.NewToolResultError(fmt.Sprintf(`Invalid "ruleId": %q is not a UUIDv7. The ByLoniS API will reject this with invalid_input.`, ruleID)), nil
 	}
 
 	h.logger.DebugContext(ctx, "Tool called: bylonis_delete_alert", slog.String("ruleId", ruleID))
@@ -478,8 +478,8 @@ func (h *Handler) handleDeleteAlert(ctx context.Context, req mcp.CallToolRequest
 	}
 
 	if err := client.DeleteAlertRule(ctx, ruleID); err != nil {
-		h.logger.ErrorContext(ctx, "Failed to delete alert rule in ByLonis", slog.String("ruleId", ruleID), logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		h.logger.ErrorContext(ctx, "Failed to delete alert rule in ByLoniS", slog.String("ruleId", ruleID), logpkg.ErrAttr(err))
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 
 	return mcp.NewToolResultText(fmt.Sprintf(`{"status":"success","ruleId":%q}`, ruleID)), nil
@@ -651,7 +651,7 @@ func (h *Handler) registerAlertResources(s *server.MCPServer) {
 	alertInstructions := mcp.NewResource(
 		"bylonis://alert/instructions",
 		"Alert Rule Instructions",
-		mcp.WithResourceDescription("ByLonis alert rule creation guide: alert types, rule types, condition structure, threshold configuration (v2alpha1 schema), composite query format, filter expressions, labels, routing, and notification settings."),
+		mcp.WithResourceDescription("ByLoniS alert rule creation guide: alert types, rule types, condition structure, threshold configuration (v2alpha1 schema), composite query format, filter expressions, labels, routing, and notification settings."),
 		mcp.WithMIMEType("text/plain"),
 	)
 

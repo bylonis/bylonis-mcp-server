@@ -319,16 +319,17 @@ func (m *MCPServer) Run(ctx context.Context) error {
 	// recovery converts it to an error that bubbles back to loggingMiddleware
 	// via the normal return path, so mcp.tool.calls{is_error=true} and the
 	// codes.Error span status actually get recorded.
-	s := server.NewMCPServer("BylonisMCP", version.Version,
+	s := server.NewMCPServer("ByLoniSMCP", version.Version,
 		server.WithLogging(),
 		server.WithToolCapabilities(false),
 		server.WithInstructions(instructions.ServerInstructions),
 		server.WithHooks(m.buildHooks()),
+		server.WithToolFilter(m.toolFilter),
 		server.WithToolHandlerMiddleware(m.loggingMiddleware()),
 		server.WithRecovery(),
 	)
 
-	m.logger.InfoContext(ctx, "Starting ByLonis MCP Server",
+	m.logger.InfoContext(ctx, "Starting ByLoniS MCP Server",
 		slog.String("server_name", "BylonisMCPServer"),
 		slog.String("transport_mode", m.config.TransportMode))
 
@@ -1101,7 +1102,7 @@ func (m *MCPServer) enforceInstanceURLAllowlist(ctx context.Context, w http.Resp
 		return true
 	}
 	m.logAuthFailure(ctx, r, http.StatusForbidden, authFailureDisallowedByLonisURL, authMode,
-		"Tenant ByLonis URL is not permitted by the server allowlist", slog.String("mcp.tenant_url", bylonisURL))
+		"Tenant ByLoniS URL is not permitted by the server allowlist", slog.String("mcp.tenant_url", bylonisURL))
 	http.Error(w, util.InstanceURLNotPermittedMessage(), http.StatusForbidden)
 	return false
 }
@@ -1279,7 +1280,7 @@ func (m *MCPServer) authMiddleware(next http.Handler) http.Handler {
 					// carries an explicit ByLonis URL (header or config). Otherwise a
 					// stale bearer token can mask the OAuth challenge flow.
 					if customURL == "" && m.config.URL == "" {
-						m.logAuthFailure(ctx, r, http.StatusUnauthorized, authFailureInvalidOAuthToken, authModeAuthorizationBearer, "Bearer token did not match OAuth token format and no ByLonis URL is available for legacy fallback")
+						m.logAuthFailure(ctx, r, http.StatusUnauthorized, authFailureInvalidOAuthToken, authModeAuthorizationBearer, "Bearer token did not match OAuth token format and no ByLoniS URL is available for legacy fallback")
 						m.setOAuthChallenge(w, `error="invalid_token", error_description="access token is invalid"`)
 						http.Error(w, "OAuth access token is invalid", http.StatusUnauthorized)
 						return
@@ -1347,8 +1348,8 @@ func (m *MCPServer) authMiddleware(next http.Handler) http.Handler {
 			bylonisURL = m.config.URL
 			m.logger.DebugContext(ctx, "Using URL from environment config", slog.String("mcp.tenant_url", bylonisURL))
 		} else {
-			m.logAuthFailure(ctx, r, http.StatusBadRequest, authFailureMissingByLonisURL, authMode, "No ByLonis URL found in "+bylonisclient.URLHeader+" header or environment")
-			http.Error(w, "ByLonis instance URL is required", http.StatusBadRequest)
+			m.logAuthFailure(ctx, r, http.StatusBadRequest, authFailureMissingByLonisURL, authMode, "No ByLoniS URL found in "+bylonisclient.URLHeader+" header or environment")
+			http.Error(w, "ByLoniS instance URL is required", http.StatusBadRequest)
 			return
 		}
 

@@ -43,7 +43,7 @@ func (h *Handler) RegisterMaintenanceHandlers(s *server.MCPServer) {
 			"While it is active the rules still evaluate and keep their history, but their channels are not notified.\n\n"+
 			"LIMITS: name the rules (ruleIds, from bylonis_list_alert_rules): a silence of every rule is not allowed here. "+
 			"At most 24h. The window starts now, or at 'start' if given (never in the past). A reason is required and is saved with the silence, with the origin of the call.\n\n"+
-			"Needs the editor role in ByLonis: with a viewer key it fails with 403. Confirm the rules and the window with the user before calling. "+
+			"Needs the editor role in ByLoniS: with a viewer key it fails with 403. Confirm the rules and the window with the user before calling. "+
 			"Check existing windows first with bylonis_list_maintenance_windows (to avoid a duplicate); undo it with bylonis_delete_maintenance_window."),
 		mcp.WithString("ruleIds", mcp.Required(), mcp.Description("Comma-separated alert rule IDs (UUIDv7) to silence.")),
 		mcp.WithString("duration", mcp.Required(), mcp.Description("How long, as <number><unit> with unit m or h, e.g. '30m', '2h'. Max 24h.")),
@@ -56,7 +56,7 @@ func (h *Handler) RegisterMaintenanceHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(false),
 		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithIdempotentHintAnnotation(true),
-		mcp.WithDescription("Removes a maintenance window (DELETE /api/v1/downtime_schedules/{id}): its rules notify again. Needs the editor role in ByLonis. Get the id with bylonis_list_maintenance_windows."),
+		mcp.WithDescription("Removes a maintenance window (DELETE /api/v1/downtime_schedules/{id}): its rules notify again. Needs the editor role in ByLoniS. Get the id with bylonis_list_maintenance_windows."),
 		mcp.WithString("id", mcp.Required(), mcp.Description("ID of the maintenance window.")),
 	), h.handleDeleteMaintenanceWindow)
 
@@ -161,7 +161,7 @@ func (h *Handler) handleCreateMaintenanceWindow(ctx context.Context, req mcp.Cal
 	// Las reglas tienen que existir: la API no lo comprueba y un id equivocado silenciaría nada.
 	rulesBody, err := client.ListAlertRules(ctx)
 	if err != nil {
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 	var rules types.APIAlertRulesResponse
 	if err := json.Unmarshal(rulesBody, &rules); err != nil {
@@ -195,7 +195,7 @@ func (h *Handler) handleCreateMaintenanceWindow(ctx context.Context, req mcp.Cal
 	resp, err := client.CreateDowntimeSchedule(ctx, body)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "Failed to create downtime schedule", logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 	out, _ := json.Marshal(map[string]any{
 		"status":            "success",
@@ -220,7 +220,7 @@ func (h *Handler) handleDeleteMaintenanceWindow(ctx context.Context, req mcp.Cal
 	h.logger.InfoContext(ctx, "Tool called: bylonis_delete_maintenance_window", slog.String("id", id))
 	if err := client.DeleteDowntimeSchedule(ctx, id); err != nil {
 		h.logger.ErrorContext(ctx, "Failed to delete downtime schedule", slog.String("id", id), logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 	return mcp.NewToolResultText(fmt.Sprintf(`{"status":"success","id":%q}`, id)), nil
 }
@@ -259,7 +259,7 @@ func (h *Handler) handleAcknowledgeAlert(ctx context.Context, req mcp.CallToolRe
 		active, silenced, inhibited := true, true, true
 		body, err := client.ListAlerts(ctx, types.ListAlertsParams{Active: &active, Silenced: &silenced, Inhibited: &inhibited, Filter: []string{fmt.Sprintf("ruleId=%q", ruleID)}})
 		if err != nil {
-			return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+			return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 		}
 		var resp types.APIAlertsResponse
 		if err := json.Unmarshal(body, &resp); err != nil {
@@ -296,7 +296,7 @@ func (h *Handler) handleAcknowledgeAlert(ctx context.Context, req mcp.CallToolRe
 	resp, err := client.AcknowledgeAlert(ctx, body)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "Failed to acknowledge alert", slog.String("ruleId", ruleID), logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 	return mcp.NewToolResultText(string(resp)), nil
 }

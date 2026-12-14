@@ -29,7 +29,7 @@ func (h *Handler) registerFleetDiagnosticHandlers(s *server.MCPServer, searchCon
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
 		mcp.WithDescription("Lists the diagnostics (flares) of the agent of a node, by hostname or nodeId, or of an agent of the OpAMP Bridge of a cluster (agentId), newest first.\n\n"+
-			"Returns per diagnostic: id, when and who, status (collecting: the site runner is collecting the host part; ready; partial: only what ByLonis knows, 'error' says why), whether it has a host part (fromHost), its note, size and the names of its sections. They expire in 7 days.\n\n"+
+			"Returns per diagnostic: id, when and who, status (collecting: the site runner is collecting the host part; ready; partial: only what ByLoniS knows, 'error' says why), whether it has a host part (fromHost), its note, size and the names of its sections. They expire in 7 days.\n\n"+
 			"Use bylonis_get_fleet_diagnostic to read one."),
 		mcp.WithString("hostname", mcp.Description("Hostname of the node. Either this, nodeId or agentId.")),
 		mcp.WithString("nodeId", mcp.Description("Id of the node.")),
@@ -41,8 +41,8 @@ func (h *Handler) registerFleetDiagnosticHandlers(s *server.MCPServer, searchCon
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
 		mcp.WithDescription("Reads a diagnostic (flare) of an agent: by diagnosticId, or the newest one of a node by hostname or nodeId. Use it for 'why does the agent of X not send data / not connect / fail?' after bylonis_get_fleet_node.\n\n"+
-			"Sections from ByLonis (source 'server'): node, agent (status, versions, health of each component), opamp_effective_config, config_status (what its fleet wants versus what it runs), own_metrics (last hour), history, runner_jobs. "+
-			"Sections from the host (source 'host'): versions, system, services, supervisor_config, base_config, effective_config, state_files, connectivity (whether the host reaches ByLonis and the ingestion), supervisor_log, collector_log; or, for a cluster, the kubectl output (pods, events, daemonset_log, bridge_log, configmaps).\n\n"+
+			"Sections from ByLoniS (source 'server'): node, agent (status, versions, health of each component), opamp_effective_config, config_status (what its fleet wants versus what it runs), own_metrics (last hour), history, runner_jobs. "+
+			"Sections from the host (source 'host'): versions, system, services, supervisor_config, base_config, effective_config, state_files, connectivity (whether the host reaches ByLoniS and the ingestion), supervisor_log, collector_log; or, for a cluster, the kubectl output (pods, events, daemonset_log, bridge_log, configmaps).\n\n"+
 			"Each section is cut to 'maxChars' (a log keeps its end, where the failure usually is); 'sections' picks some by name. The secrets come censored as <censurado>: never ask the user for them. "+
 			"Quote the lines of the logs that explain the problem. If there is no diagnostic, or it has no host part, tell the user to ask for one in the card of the node (tab Diagnóstico): there is no tool to create one."),
 		mcp.WithString("diagnosticId", mcp.Description("Id of the diagnostic. Or hostname / nodeId for the newest of a node.")),

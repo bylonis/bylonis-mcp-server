@@ -23,7 +23,7 @@ func (h *Handler) RegisterDashboardHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("List all dashboards from ByLonis (returns summary with name, UUID, description, tags, and timestamps). IMPORTANT: This tool supports pagination using 'limit' and 'offset' parameters. The response includes 'pagination' metadata with 'total', 'hasMore', and 'nextOffset' fields. When searching for a specific dashboard, ALWAYS check 'pagination.hasMore' - if true, continue paginating through all pages using 'nextOffset' until you find the item or 'hasMore' is false. Never conclude an item doesn't exist until you've checked all pages. Default: limit=50, offset=0."),
+		mcp.WithDescription("List all dashboards from ByLoniS (returns summary with name, UUID, description, tags, and timestamps). IMPORTANT: This tool supports pagination using 'limit' and 'offset' parameters. The response includes 'pagination' metadata with 'total', 'hasMore', and 'nextOffset' fields. When searching for a specific dashboard, ALWAYS check 'pagination.hasMore' - if true, continue paginating through all pages using 'nextOffset' until you find the item or 'hasMore' is false. Never conclude an item doesn't exist until you've checked all pages. Default: limit=50, offset=0."),
 		mcp.WithString("limit", mcp.Description("Maximum number of dashboards to return per page. Use this to paginate through large result sets. Default: 50. Example: '50' for 50 results, '100' for 100 results. Must be greater than 0.")),
 		mcp.WithString("offset", mcp.Description("Number of results to skip before returning results. Use for pagination: offset=0 for first page, offset=50 for second page (if limit=50), offset=100 for third page, etc. Check 'pagination.nextOffset' in the response to get the next page offset. Default: 0. Must be >= 0.")),
 	)
@@ -193,8 +193,8 @@ func (h *Handler) handleCreateDashboard(ctx context.Context, req mcp.CallToolReq
 	data, err := client.CreateDashboardRaw(ctx, cleanJSON)
 
 	if err != nil {
-		h.logger.ErrorContext(ctx, "Failed to create dashboard in ByLonis", logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		h.logger.ErrorContext(ctx, "Failed to create dashboard in ByLoniS", logpkg.ErrAttr(err))
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 
 	return mcp.NewToolResultText(string(data)), nil
@@ -236,8 +236,8 @@ func (h *Handler) handleUpdateDashboard(ctx context.Context, req mcp.CallToolReq
 	err = client.UpdateDashboardRaw(ctx, uuid, cleanJSON)
 
 	if err != nil {
-		h.logger.ErrorContext(ctx, "Failed to update dashboard in ByLonis", logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		h.logger.ErrorContext(ctx, "Failed to update dashboard in ByLoniS", logpkg.ErrAttr(err))
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 
 	return mcp.NewToolResultText("dashboard updated"), nil
@@ -262,7 +262,7 @@ func (h *Handler) handleDeleteDashboard(ctx context.Context, req mcp.CallToolReq
 	err = client.DeleteDashboard(ctx, uuid)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "Failed to delete dashboard", slog.String("uuid", uuid), logpkg.ErrAttr(err))
-		return mcp.NewToolResultError(fmt.Sprintf("ByLonis API Error: %s", err.Error())), nil
+		return mcp.NewToolResultError(fmt.Sprintf("ByLoniS API Error: %s", err.Error())), nil
 	}
 	return mcp.NewToolResultText("dashboard deleted"), nil
 }
@@ -289,7 +289,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	clickhouseLogsExample := mcp.NewResource(
 		"bylonis://dashboard/clickhouse-logs-example",
 		"Clickhouse Examples for logs",
-		mcp.WithResourceDescription("ClickHouse SQL query examples for ByLonis logs. Includes resource filter patterns (CTE), timeseries queries, value queries, common use cases (Kubernetes clusters, error logs by service), and key patterns for timestamp filtering, attribute access (resource vs standard, indexed vs non-indexed), severity filters, variables, and performance optimization tips."),
+		mcp.WithResourceDescription("ClickHouse SQL query examples for ByLoniS logs. Includes resource filter patterns (CTE), timeseries queries, value queries, common use cases (Kubernetes clusters, error logs by service), and key patterns for timestamp filtering, attribute access (resource vs standard, indexed vs non-indexed), severity filters, variables, and performance optimization tips."),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -323,7 +323,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	clickhouseMetricsExample := mcp.NewResource(
 		"bylonis://dashboard/clickhouse-metrics-example",
 		"Clickhouse Examples for Metrics",
-		mcp.WithResourceDescription("ClickHouse SQL query examples for ByLonis metrics. Includes basic queries , rate calculation patterns for counter metrics (using lagInFrame and runningDifference), error rate calculations (ratio of two metrics), histogram quantile queries for latency percentiles (P95, P99), and key patterns for time series table selection by granularity, timestamp filtering, label filtering, time interval aggregation, variables, and performance optimization"),
+		mcp.WithResourceDescription("ClickHouse SQL query examples for ByLoniS metrics. Includes basic queries , rate calculation patterns for counter metrics (using lagInFrame and runningDifference), error rate calculations (ratio of two metrics), histogram quantile queries for latency percentiles (P95, P99), and key patterns for time series table selection by granularity, timestamp filtering, label filtering, time interval aggregation, variables, and performance optimization"),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -357,7 +357,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	clickhouseTracesExample := mcp.NewResource(
 		"bylonis://dashboard/clickhouse-traces-example",
 		"Clickhouse Examples for Traces",
-		mcp.WithResourceDescription("ClickHouse SQL examples for ByLonis traces: resource filters, timeseries/value/table queries, span event extraction, latency analysis, and performance tips."),
+		mcp.WithResourceDescription("ClickHouse SQL examples for ByLoniS traces: resource filters, timeseries/value/table queries, span event extraction, latency analysis, and performance tips."),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -374,7 +374,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	promqlExample := mcp.NewResource(
 		"bylonis://promql/instructions",
 		"PromQL Instructions",
-		mcp.WithResourceDescription("ByLonis PromQL guide — used by promql_rule alerts and PromQL dashboard widgets. Covers OTel dotted metric names (Prometheus 3.x UTF-8 quoted selector form), the anti-pattern table of forms that return no data, dotted resource attributes in by() and label matchers, examples by metric type, and the pre-flight checklist for PromQL alerts."),
+		mcp.WithResourceDescription("ByLoniS PromQL guide — used by promql_rule alerts and PromQL dashboard widgets. Covers OTel dotted metric names (Prometheus 3.x UTF-8 quoted selector form), the anti-pattern table of forms that return no data, dotted resource attributes in by() and label matchers, examples by metric type, and the pre-flight checklist for PromQL alerts."),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -391,7 +391,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	queryBuilderExample := mcp.NewResource(
 		"bylonis://dashboard/query-builder-example",
 		"Query Builder Examples",
-		mcp.WithResourceDescription("ByLonis Query Builder reference: CRITICAL OpenTelemetry metric naming conventions (dot vs underscore suffixes), filtering, aggregation, legend formatting for grouped charts, search syntax, operators, field existence behavior, full-text search, functions, advanced examples, and best practices."),
+		mcp.WithResourceDescription("ByLoniS Query Builder reference: CRITICAL OpenTelemetry metric naming conventions (dot vs underscore suffixes), filtering, aggregation, legend formatting for grouped charts, search syntax, operators, field existence behavior, full-text search, functions, advanced examples, and best practices."),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -408,7 +408,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	dashboardInstructions := mcp.NewResource(
 		"bylonis://dashboard/instructions",
 		"Dashboard Basic Instructions",
-		mcp.WithResourceDescription("ByLonis dashboard basics: title, tags, description, and comprehensive variable configuration rules (types, properties, referencing, chaining)."),
+		mcp.WithResourceDescription("ByLoniS dashboard basics: title, tags, description, and comprehensive variable configuration rules (types, properties, referencing, chaining)."),
 		mcp.WithMIMEType("text/plain"),
 	)
 
@@ -425,7 +425,7 @@ func (h *Handler) registerDashboardResources(s *server.MCPServer) {
 	widgetsInstructions := mcp.NewResource(
 		"bylonis://dashboard/widgets-instructions",
 		"Dashboard Basic Instructions",
-		mcp.WithResourceDescription("ByLonis dashboard widgets: 7 panel types (Bar, Histogram, List, Pie, Table, Timeseries, Value) with use cases, configuration options, and critical layout rules (grid coordinates, dimensions, legends)."),
+		mcp.WithResourceDescription("ByLoniS dashboard widgets: 7 panel types (Bar, Histogram, List, Pie, Table, Timeseries, Value) with use cases, configuration options, and critical layout rules (grid coordinates, dimensions, legends)."),
 		mcp.WithMIMEType("text/plain"),
 	)
 

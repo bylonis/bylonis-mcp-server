@@ -58,16 +58,16 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 	addTool(s, readOnly("bylonis_list_flapping_rules",
 		"Lists the alert rules that flap: in the last days, at least 10 alerts and more than half of them shorter than 5 minutes. Use it for 'which rules make noise?' or 'there are too many alerts'.\n\n"+
 			"Per rule: alerts, shortAlerts and shortPercent, medianMinutes (how long its alerts last), holdMinutes (the holdDuration it has now), fleet (true for a rule of a fleet), "+
-			"holdOptions (for each wait before firing, how many of its alerts it would have avoided) and suggestions (kind 'hold' with the minutes ByLonis proposes, 'sql' when the query itself should change).\n\n"+
+			"holdOptions (for each wait before firing, how many of its alerts it would have avoided) and suggestions (kind 'hold' with the minutes ByLoniS proposes, 'sql' when the query itself should change).\n\n"+
 			"To apply a hold, read the rule with bylonis_get_alert and send it whole to bylonis_update_alert with holdDuration (e.g. '10m'); a field left out is lost. Change a rule only when the user asks. "+
-			"A rule with fleet=true is managed by its fleet and ByLonis refuses to change it: say that it is changed in Fleet → Alerts.",
+			"A rule with fleet=true is managed by its fleet and ByLoniS refuses to change it: say that it is changed in Fleet → Alerts.",
 		mcp.WithString("days", mcp.Description("Days to look at, 1 to 90. Default 7."))),
 		h.handleListFlappingRules)
 
 	addTool(s, readOnly("bylonis_list_alert_acknowledgements",
 		"Lists who acknowledged the alerts that started firing in the last days, newest first: the rule, the series and when it started firing (firedAt, ms), who acknowledged it, when and with what note. "+
 			"It covers the alerts already resolved; for the alerts firing now, bylonis_list_alerts gives the same fields.\n\n"+
-			"An acknowledged alert is not notified again while its group does not change. Acknowledging is for a person in ByLonis: this MCP cannot do it.",
+			"An acknowledged alert is not notified again while its group does not change. Acknowledging is for a person in ByLoniS: this MCP cannot do it.",
 		mcp.WithString("ruleId", mcp.Description("Id of a rule; all the rules if omitted.")),
 		mcp.WithString("days", mcp.Description("Days to look at, 1 to 90. Default 30."))),
 		h.handleListAlertAcknowledgements)
@@ -76,7 +76,7 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 		"Lists the planned maintenance windows: while one is active, the rules it covers are evaluated but do not notify. Use it for 'why did this rule not notify?' or 'is there a maintenance now?'.\n\n"+
 			"Per window: name, description, status (active, upcoming or expired), kind (fixed or recurring), schedule (timezone, start and end, or the recurrence: duration, repeatType, repeatOn), "+
 			"the rules it covers by name (allRules=true when it covers every rule) and who created it. Expired windows are left out unless includeExpired is 'true'.\n\n"+
-			"Creating or changing a window is for a person in ByLonis.",
+			"Creating or changing a window is for a person in ByLoniS.",
 		mcp.WithString("ruleId", mcp.Description("Keep the windows that cover this rule.")),
 		mcp.WithString("status", mcp.Description("active, upcoming or expired.")),
 		mcp.WithString("includeExpired", mcp.Description("'true' to include the expired windows."))),
@@ -94,7 +94,7 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 		"Groups the logs of a range by message template, with the variable parts masked (<ts>, <uuid>, <ip>, <hex>, <n>), most frequent first. Use it before bylonis_search_logs for 'what errors are there?' or 'what is new in the logs?': one call summarises thousands of lines.\n\n"+
 			"Per pattern: the template, count, levels (lines by severity), a sample line, firstSeen and lastSeen (ms), and regex, an RE2 expression for the filter 'body REGEXP' of bylonis_search_logs to read its lines.\n\n"+
 			"'compareShift' (e.g. '24h', at most '30d') also counts each pattern in the range that far back: prevCount. A pattern without prevCount was not among the most frequent of that range, so it is new or much more frequent now; 'prevLinesTotal' is the lines of that range.\n\n"+
-			"'exact' false (the default) lets ByLonis sample a range with many lines: then method is 'sample' and the counts are estimates (sampleRate). 'exact' true reads every line, slower.",
+			"'exact' false (the default) lets ByLoniS sample a range with many lines: then method is 'sample' and the counts are estimates (sampleRate). 'exact' true reads every line, slower.",
 		append([]mcp.ToolOption{
 			mcp.WithString("filter", mcp.Description("Filter expression of the logs explorer, e.g. \"service.name = 'api' AND severity_text IN ('ERROR', 'FATAL')\". Prefer resource attributes.")),
 			mcp.WithString("limit", mcp.Description("Maximum patterns. Default 50, max 1000.")),
@@ -111,7 +111,7 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 			"Takes the same fields as bylonis_create_alert (read bylonis://alert/instructions); preferredChannels are not needed. To test a change of a saved rule, read it with bylonis_get_alert and pass it whole with the change.\n\n"+
 			"Returns: supported (false, with reason, when the rule cannot be replayed: a PromQL rule, or a SQL rule that uses now()), evaluations, series, firings, shortFirings and shortPercent (shorter than 5 minutes: flapping), "+
 			"seriesFiring, firingMinutes, firingAtEnd, truncated (the replay hit its limits: 200 series) and latest (the last firings with their labels, start, end, minutes and value).\n\n"+
-			"ByLonis asks for the editor role for this, although it saves nothing: with a viewer key it answers 403."),
+			"ByLoniS asks for the editor role for this, although it saves nothing: with a viewer key it answers 403."),
 		mcp.WithInputSchema[types.BacktestAlertInput](),
 	)
 	addTool(s, backtestTool, h.handleBacktestAlert)
@@ -119,7 +119,7 @@ func (h *Handler) RegisterInsightHandlers(s *server.MCPServer) {
 	h.registerFleetUpgradeHandlers(s, readOnly)
 }
 
-const changeEventsDescription = "Lists the events of a range that the charts of ByLonis mark, oldest first: deploys (posted by CI/CD, or seen in the telemetry when a service starts reporting a new service.version or a new ReplicaSet), alerts that fired or resolved, and deployments of a configuration of a fleet. " +
+const changeEventsDescription = "Lists the events of a range that the charts of ByLoniS mark, oldest first: deploys (posted by CI/CD, or seen in the telemetry when a service starts reporting a new service.version or a new ReplicaSet), alerts that fired or resolved, and deployments of a configuration of a fleet. " +
 	"Use it for 'what changed before the incident?' of a service, with a range that covers the incident; for a machine, bylonis_get_fleet_node_history.\n\n" +
 	"Per event: kind (deploy, alert_firing, alert_resolved, fleet_config), source, timestamp (ms), title, and service, environment, version, url and actor when it has them. 'byKind' counts them. " +
 	"At most the latest 500 of the range, which is at most 31 days."
@@ -179,7 +179,7 @@ func (h *Handler) insightError(ctx context.Context, tool string, err error) (*mc
 	case errors.As(err, &notThere):
 		message += ". Tell the user that the tenant has to be upgraded for this; do not try another tool to fake it."
 	case strings.Contains(message, "unexpected status 403"):
-		message += " (the API key of this MCP does not have the role ByLonis asks for this)"
+		message += " (the API key of this MCP does not have the role ByLoniS asks for this)"
 	}
 	return mcp.NewToolResultError(message), nil
 }

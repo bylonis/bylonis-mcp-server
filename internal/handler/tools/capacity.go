@@ -31,7 +31,7 @@ func (h *Handler) RegisterCapacityHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("List the resources with a limit that ByLonis forecasts (filesystems, Kubernetes node disks, PVCs, host, node and pod memory, and pod CPU against its request), "+
+		mcp.WithDescription("List the resources with a limit that ByLoniS forecasts (filesystems, Kubernetes node disks, PVCs, host, node and pod memory, and pod CPU against its request), "+
 			"sorted by when they fill up, soonest first: the capacity view (Observe → Capacity). Each resource has its usage and limit, the ratio (0–1), the trend in points per day, "+
 			"daysToFull and fullAt when it is forecast full within its horizon (90 days with the short scale, 365 with the long one), and whether the forecast is reliable (valid, or the reason "+
 			"it is not: insufficient_history, too_many_gaps, level_shift, high_error). The snapshot is computed every hour. Use it to answer «what fills up first?», to find what to watch "+

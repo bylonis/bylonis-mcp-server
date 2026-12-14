@@ -97,7 +97,7 @@ func TestThemePromptIsRejected(t *testing.T) {
 	assert.Contains(t, text, "not available yet")
 	text = errorText(t, call(t, h.handlePatchThemeTokens, map[string]any{"prompt": "más oscuro", "theme_id": "bylonis", "patch": map[string]any{"light.accent": "#000000"}}))
 	assert.Contains(t, text, "not available yet")
-	assert.Empty(t, *requests, "nothing reaches ByLonis")
+	assert.Empty(t, *requests, "nothing reaches ByLoniS")
 
 	text = errorText(t, call(t, h.handleGenerateTheme, map[string]any{}))
 	assert.Contains(t, text, "base_color")

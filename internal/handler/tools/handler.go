@@ -63,7 +63,7 @@ func (h *Handler) GetClient(ctx context.Context) (bylonisclient.Client, error) {
 	authHeader, _ := util.GetAuthHeader(ctx)
 
 	if apiKey == "" || bylonisURL == "" {
-		return nil, fmt.Errorf("missing tenant credentials in context (API key or ByLonis URL)")
+		return nil, fmt.Errorf("missing tenant credentials in context (API key or ByLoniS URL)")
 	}
 
 	if authHeader == "" {
@@ -84,7 +84,7 @@ func (h *Handler) GetClient(ctx context.Context) (bylonisclient.Client, error) {
 		headers = h.customHeaders
 	}
 
-	h.logger.DebugContext(ctx, "Creating new ByLonis client for tenant")
+	h.logger.DebugContext(ctx, "Creating new ByLoniS client for tenant")
 	newClient := bylonisclient.NewClient(h.logger, bylonisURL, apiKey, authHeader, headers)
 	newClient.SetMeters(h.meters)
 	h.clientCache.Add(cacheKey, newClient)

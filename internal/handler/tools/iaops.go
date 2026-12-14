@@ -35,7 +35,7 @@ func (h *Handler) RegisterIAOpsHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithOpenWorldHintAnnotation(true),
-		mcp.WithDescription("Asks IA OPS, the SRE agent of ByLonis, a question about this tenant and returns its conclusion with the evidence it used (queries and results). "+
+		mcp.WithDescription("Asks IA OPS, the SRE agent of ByLoniS, a question about this tenant and returns its conclusion with the evidence it used (queries and results). "+
 			"Use it for a diagnosis that needs several steps (e.g. 'why did checkout latency rise at 14:00?', 'is this alert a real problem?') instead of repeating the investigation yourself.\n\n"+
 			"IA OPS investigates read-only and changes nothing. It COSTS model tokens to the tenant and takes from seconds up to 5 minutes: ask one precise question with service, time range and what you saw. "+
 			"Limits: one question at a time in the tenant and a few per hour per account (429 when exceeded). "+

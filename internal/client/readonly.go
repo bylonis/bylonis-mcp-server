@@ -55,7 +55,7 @@ func matchesPath(patterns []*regexp.Regexp, path string) bool {
 type ErrNotInThisVersion struct{ Path string }
 
 func (e ErrNotInThisVersion) Error() string {
-	return fmt.Sprintf("this ByLonis does not have %s yet: it is in a newer version of ByLonis than the one of this tenant", e.Path)
+	return fmt.Sprintf("this ByLoniS does not have %s yet: it is in a newer version of ByLoniS than the one of this tenant", e.Path)
 }
 
 // notInThisVersion tells an answer of the web app (or a 404/405 of the router) from one of the API.
@@ -84,7 +84,7 @@ func (s *ByLonis) GetReadOnly(ctx context.Context, path string, query url.Values
 	if len(query) > 0 {
 		reqURL += "?" + query.Encode()
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Reading from ByLonis", slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Reading from ByLoniS", slog.String("path", path))
 	raw, err := s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 	return notInThisVersion(path, raw, err)
 }
@@ -97,7 +97,7 @@ func (s *ByLonis) PostReadOnly(ctx context.Context, path string, query url.Value
 	if len(query) > 0 {
 		reqURL += "?" + query.Encode()
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Asking ByLonis", slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Asking ByLoniS", slog.String("path", path))
 	// DefaultQueryTimeout is longer than the two minutes ByLonis gives the replay of a rule.
 	raw, err := s.doRequest(ctx, http.MethodPost, reqURL, bytes.NewReader(body), DefaultQueryTimeout)
 	return notInThisVersion(path, raw, err)
