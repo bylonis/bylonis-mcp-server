@@ -35,7 +35,7 @@ func newBrandingTestServer(t *testing.T) *server.MCPServer {
 	log := logpkg.New("error")
 	m := &MCPServer{logger: log, config: cfg, handler: tools.NewHandler(log, cfg), analytics: noopanalytics.New()}
 
-	s := server.NewMCPServer("BylonisMCP", version.Version,
+	s := server.NewMCPServer("ByLoniSMCP", version.Version,
 		server.WithToolCapabilities(false),
 		server.WithInstructions(instructions.ServerInstructions),
 	)

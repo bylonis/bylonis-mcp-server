@@ -6,7 +6,7 @@ package views
 // ({queryType, panelType, queries[{type, spec}]}).
 const Examples = `# Saved View Examples (Query Builder v5 shape)
 
-All payloads below were round-tripped against a live ByLonis instance.
+All payloads below were round-tripped against a live ByLoniS instance.
 They work verbatim with bylonis_create_view.
 
 ## Example 1 — Traces list view (panelType: list)

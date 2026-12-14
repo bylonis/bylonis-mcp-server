@@ -47,7 +47,7 @@ func (h *Handler) RegisterAIGatewayHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
-		mcp.WithDescription("How much the AI Gateway of ByLonis was used in a time range, grouped by team, application (the app of the virtual key), model and/or provider: "+
+		mcp.WithDescription("How much the AI Gateway of ByLoniS was used in a time range, grouped by team, application (the app of the virtual key), model and/or provider: "+
 			"requests, rejected requests, input and output tokens, and cost in USD (the tariff of the model, from the gateway's own traces; a request of a model without tariff "+
 			"counts as unpriced, never as free). Sorted by cost, the highest first. Use it for «who spends the most on AI this week?», «how much did team X spend today?» or "+
 			"«which model is used the most?». Teams come with their name when the caller can read the teams. Read only."),

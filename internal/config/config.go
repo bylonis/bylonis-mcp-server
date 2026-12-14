@@ -108,7 +108,7 @@ func LoadConfig() (*Config, error) {
 
 	instanceURLAllowlist := util.ParseInstanceURLAllowlist(getEnv(InstanceURLAllowlistEnv, ""))
 	if instanceURLAllowlist.Configured() {
-		log.Printf("INFO: ByLonis URL allowlist enabled via %s; only matching ByLonis hosts will be served", InstanceURLAllowlistEnv)
+		log.Printf("INFO: ByLoniS URL allowlist enabled via %s; only matching ByLoniS hosts will be served", InstanceURLAllowlistEnv)
 	}
 
 	return &Config{

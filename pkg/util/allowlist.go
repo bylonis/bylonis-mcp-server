@@ -112,6 +112,6 @@ func stripToHostPattern(pattern string) string {
 // allowlist refuses: the user should connect to the MCP URL of their own
 // instance, shown in its Settings → MCP Server page.
 func InstanceURLNotPermittedMessage() string {
-	return "This ByLonis instance is not served by this MCP endpoint. Use the MCP URL shown in " +
-		"Settings → MCP Server of your ByLonis instance."
+	return "This ByLoniS instance is not served by this MCP endpoint. Use the MCP URL shown in " +
+		"Settings → MCP Server of your ByLoniS instance."
 }

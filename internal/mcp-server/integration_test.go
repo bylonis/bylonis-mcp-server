@@ -31,7 +31,7 @@ func buildTestServer(t *testing.T) *server.MCPServer {
 	}
 	handler := tools.NewHandler(log, cfg)
 
-	s := server.NewMCPServer("BylonisMCP", version.Version,
+	s := server.NewMCPServer("ByLoniSMCP", version.Version,
 		server.WithLogging(),
 		server.WithToolCapabilities(false),
 		server.WithRecovery(),
@@ -81,8 +81,8 @@ func TestIntegration_InitializeAndListTools(t *testing.T) {
 		t.Fatalf("Initialize failed: %v", err)
 	}
 
-	if initResult.ServerInfo.Name != "BylonisMCP" {
-		t.Errorf("expected server name BylonisMCP, got %q", initResult.ServerInfo.Name)
+	if initResult.ServerInfo.Name != "ByLoniSMCP" {
+		t.Errorf("expected server name ByLoniSMCP, got %q", initResult.ServerInfo.Name)
 	}
 	if initResult.Capabilities.Tools == nil {
 		t.Error("expected tools capability to be present")

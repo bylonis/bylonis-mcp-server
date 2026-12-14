@@ -98,7 +98,7 @@ type Threshold struct {
 	KeyIndex              int         `json:"keyIndex,omitempty"`
 	SelectedGraph         string      `json:"selectedGraph,omitempty"`
 	ThresholdColor        string      `json:"thresholdColor,omitempty" jsonschema:"Hex color for the threshold (e.g. #FF0000)."`
-	ThresholdFormat       string      `json:"thresholdFormat,omitempty" jsonschema:"How the threshold is rendered. Allowed values: 'Text' or 'Background'. ByLonis does NOT support a Grafana-style 'Line' marker; do not use 'Line'. 'Background' tints the panel area when the operator+value condition holds; 'Text' colors the threshold value label only."`
+	ThresholdFormat       string      `json:"thresholdFormat,omitempty" jsonschema:"How the threshold is rendered. Allowed values: 'Text' or 'Background'. ByLoniS does NOT support a Grafana-style 'Line' marker; do not use 'Line'. 'Background' tints the panel area when the operator+value condition holds; 'Text' colors the threshold value label only."`
 	ThresholdLabel        string      `json:"thresholdLabel,omitempty" jsonschema:"Optional display label for the threshold."`
 	ThresholdOperator     string      `json:"thresholdOperator,omitempty" jsonschema:"Comparison operator. Allowed values: '>', '<', '>=', '<=', '='."`
 	ThresholdTableOptions string      `json:"thresholdTableOptions,omitempty"`
@@ -127,7 +127,7 @@ type WidgetQuery struct {
 }
 
 type PromQL struct {
-	Query    string `json:"query" jsonschema:"PromQL query expression. For OTel metrics with dots in the name use the Prometheus 3.x UTF-8 quoted-selector form: {\"metric.name.with.dots\"}. Underscored / __name__ / bare-dotted forms return no data in ByLonis. Read bylonis://promql/instructions for the full guide."`
+	Query    string `json:"query" jsonschema:"PromQL query expression. For OTel metrics with dots in the name use the Prometheus 3.x UTF-8 quoted-selector form: {\"metric.name.with.dots\"}. Underscored / __name__ / bare-dotted forms return no data in ByLoniS. Read bylonis://promql/instructions for the full guide."`
 	Name     string `json:"name" jsonschema:"Name for the query"`
 	Disabled bool   `json:"disabled" jsonschema:"Whether the PromQL query is disabled or not"`
 	Legend   string `json:"legend,omitempty" jsonschema:"Legend template for naming PromQL series. Use {{label_name}} placeholders matching labels returned by the query. REQUIRED for grouped or multi-series charts. Example: {{service_name}} or {{service_name}} - {{instance}}. Without legend charts show generic series names."`
@@ -158,7 +158,7 @@ type BuilderQuery struct {
 	Expression         string            `json:"expression" jsonschema:"Expression for the query"`
 	Disabled           bool              `json:"disabled,omitempty" jsonschema:"Whether the query is disabled"`
 	Having             interface{}       `json:"having,omitempty" jsonschema:"Having clauses for the query"`
-	Legend             string            `json:"legend,omitempty" jsonschema:"Legend template for labeling grouped chart series. Use {{attribute_name}} placeholders that exactly match groupBy keys. REQUIRED when this query uses groupBy and is rendered as a multi-series chart for timeseries/graph or bar or pie or histogram. Example: if groupBy includes service.name then set legend to {{service.name}}. For multiple keys use {{service.name}} - {{http.method}}. Without legend ByLonis shows raw query identifiers such as A."`
+	Legend             string            `json:"legend,omitempty" jsonschema:"Legend template for labeling grouped chart series. Use {{attribute_name}} placeholders that exactly match groupBy keys. REQUIRED when this query uses groupBy and is rendered as a multi-series chart for timeseries/graph or bar or pie or histogram. Example: if groupBy includes service.name then set legend to {{service.name}}. For multiple keys use {{service.name}} - {{http.method}}. Without legend ByLoniS shows raw query identifiers such as A."`
 	Limit              uint64            `json:"limit,omitempty" jsonschema:"Limit for the query"`
 	Offset             uint64            `json:"offset,omitempty" jsonschema:"Offset for the query"`
 	PageSize           uint64            `json:"pageSize,omitempty" jsonschema:"Page size for the query"`

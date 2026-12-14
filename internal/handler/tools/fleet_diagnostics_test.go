@@ -20,7 +20,7 @@ const fleetDiagnosticDG2 = `{"id":"dg2","name":"web-07","nodeId":"n7","status":"
 "sectionInfo":[{"name":"agent","source":"server","size":20,"truncated":false},{"name":"supervisor_log","source":"host","size":40,"truncated":false}],
 "sections":[{"name":"agent","source":"server","content":"{\"status\": \"connected\"}","truncated":false},
 {"name":"supervisor_log","source":"host","content":"old line\nold line\nerror connecting: 401 Unauthorized","truncated":true},
-{"name":"connectivity","source":"host","content":"ByLonis (https://acme.bylonis.ai): 200 en 0.2 s","truncated":false}]}`
+{"name":"connectivity","source":"host","content":"ByLoniS (https://acme.bylonis.ai): 200 en 0.2 s","truncated":false}]}`
 
 func TestListFleetDiagnostics(t *testing.T) {
 	mock, calls := fleetAPI(t, map[string]string{
@@ -70,7 +70,7 @@ func TestGetFleetDiagnostic(t *testing.T) {
 	assert.Equal(t, true, log["truncated"])
 	assert.EqualValues(t, len("old line\nold line\nerror connecting: 401 Unauthorized")-30, log["omittedChars"])
 	connectivity := sections[1].(map[string]any)
-	assert.Equal(t, "ByLonis (https://acme.bylonis.ai): 200 en 0.2 s"[:30], connectivity["content"], "the start of the rest")
+	assert.Equal(t, "ByLoniS (https://acme.bylonis.ai): 200 en 0.2 s"[:30], connectivity["content"], "the start of the rest")
 	assert.Contains(t, *calls, "/api/v1/fleet/diagnostics/dg2?")
 
 	// By id, everything.

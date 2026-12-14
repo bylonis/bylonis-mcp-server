@@ -1041,7 +1041,7 @@ func TestHandleUpdateNotificationChannel_EmailKeepsSubjectAndTemplate(t *testing
 	}
 	for _, key := range []string{"smarthost", "from", "auth_username", "auth_password"} {
 		if _, ok := cfg[key]; ok {
-			t.Errorf("%s was sent: ByLonis must keep the saved connection", key)
+			t.Errorf("%s was sent: ByLoniS must keep the saved connection", key)
 		}
 	}
 }

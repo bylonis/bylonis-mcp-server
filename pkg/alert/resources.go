@@ -1,7 +1,7 @@
 package alert
 
 // Instructions is the MCP resource content for bylonis://alert/instructions.
-const Instructions = `# ByLonis Alert Rule — Instructions
+const Instructions = `# ByLoniS Alert Rule — Instructions
 
 ## Overview
 An alert rule monitors a signal (metrics, logs, traces, or exceptions) and fires when a condition is met.
@@ -13,7 +13,7 @@ Schemas supported:
 
 ## CRITICAL: Before Creating an Alert
 1. ALWAYS read bylonis://alert/examples for complete working payloads (metric, logs and traces thresholds, PromQL, anomaly, tiered thresholds, notification settings and a Cost Meter cumulative-budget example).
-2. Use bylonis_get_alert on an existing alert to study the exact structure your ByLonis instance expects.
+2. Use bylonis_get_alert on an existing alert to study the exact structure your ByLoniS instance expects.
 3. Use bylonis_get_field_keys to discover available attributes for filters and groupBy.
 4. NOTIFICATION CHANNELS: If the user explicitly names a channel, use it directly. Otherwise, do NOT guess channel names — call bylonis_create_alert without channels first, it returns available channels. Present the list to the user, let them choose, then retry with their selection. If no suitable channel exists, use bylonis_create_notification_channel to create one first.
 
@@ -78,9 +78,9 @@ The envelope type must match compositeQuery.queryType:
 - disabled: false
 
 ### PromQL for OTel dotted metric names
-Alerts with ruleType=promql_rule on OpenTelemetry metrics must use the Prometheus 3.x UTF-8 quoted-selector form for any name containing a dot. The forms that look natural but return no data in ByLonis:
+Alerts with ruleType=promql_rule on OpenTelemetry metrics must use the Prometheus 3.x UTF-8 quoted-selector form for any name containing a dot. The forms that look natural but return no data in ByLoniS:
 
-- Underscored conversion: rate(payment_latency_ms_bucket[5m]) — ByLonis does NOT rename dots to underscores.
+- Underscored conversion: rate(payment_latency_ms_bucket[5m]) — ByLoniS does NOT rename dots to underscores.
 - __name__ selector: rate({__name__="payment_latency_ms.bucket"}[5m]) — dots are rejected inside that value.
 - Bare dotted name: rate(payment_latency_ms.bucket[5m]) — dot is not a legal identifier char.
 
@@ -200,7 +200,7 @@ condition.thresholds defines one or more routing tiers. Each tier can route to d
 - **channels**: notification channel names for this tier. Discover via bylonis_list_notification_channels. Ignored when notificationSettings.usePolicy is true.
 
 ### Choosing targetUnit
-- Set targetUnit when the threshold value is in a different unit from the query series. Example: the series emits nanoseconds (compositeQuery.unit="ns") but you want to threshold at "5 seconds" — set target=5, targetUnit="s". ByLonis converts during evaluation.
+- Set targetUnit when the threshold value is in a different unit from the query series. Example: the series emits nanoseconds (compositeQuery.unit="ns") but you want to threshold at "5 seconds" — set target=5, targetUnit="s". ByLoniS converts during evaluation.
 - If compositeQuery.unit is empty and targetUnit is set, the validator propagates targetUnit onto compositeQuery.unit — you can therefore omit compositeQuery.unit on single-threshold rules.
 - Formulas that compute ratios (e.g. (A/B) * 100) already emit percent — set compositeQuery.unit="percent" and give the threshold a bare numeric target (no targetUnit).
 
@@ -236,7 +236,7 @@ evaluation controls how the rule is evaluated:
 - Between 0s and 24h (Go duration string). Omitted or 0s fires at once.
 - It is the lever against a rule that flaps (fires and resolves within minutes again and again). In a ClickHouse SQL rule, where the query decides the condition, it is the main one.
 - PUT replaces the whole rule: on bylonis_update_alert, keep the holdDuration of the saved rule unless the user asks to change it.
-- To choose the value, bylonis_list_flapping_rules gives, per rule that flaps, how many alerts each wait would have avoided and the one ByLonis proposes; bylonis_backtest_alert replays the rule with the new value before saving it.
+- To choose the value, bylonis_list_flapping_rules gives, per rule that flaps, how many alerts each wait would have avoided and the one ByLoniS proposes; bylonis_backtest_alert replays the rule with the new value before saving it.
 
 ### Cumulative window (daily/monthly totals)
 
@@ -276,7 +276,7 @@ A general evaluation kind, independent of signal/source — use it for any perio
 
 ## Fleet rules (label fleet)
 
-Rules with the label fleet are written by the inventory of Fleet Control (Fleet → Alerts). ByLonis rejects creating, updating or deleting one from here with 400 fleet_managed_rule, and also adding or removing that label. To change one, tell the user to do it in Fleet → Alerts.
+Rules with the label fleet are written by the inventory of Fleet Control (Fleet → Alerts). ByLoniS rejects creating, updating or deleting one from here with 400 fleet_managed_rule, and also adding or removing that label. To change one, tell the user to do it in Fleet → Alerts.
 
 ## Labels & Routing
 
@@ -317,7 +317,7 @@ Example: deployment.environment = "production" AND threshold.name = "critical"
 - Common annotations: description, summary, runbook.
 
 ## Anomaly Alerts (ruleType: anomaly_rule)
-For each series of the selected query, ByLonis predicts every point from its history (Holt-Winters, with the seasonality of the rule) and scores it with a signed z = (value − expected) / σ, where σ is a robust deviation of the past errors. A tier fires when N of the M points of the evaluation window pass its z in its direction. It needs no fixed threshold.
+For each series of the selected query, ByLoniS predicts every point from its history (Holt-Winters, with the seasonality of the rule) and scores it with a signed z = (value − expected) / σ, where σ is a robust deviation of the past errors. A tier fires when N of the M points of the evaluation window pass its z in its direction. It needs no fixed threshold.
 
 Fields (v2alpha1):
 - ruleType: anomaly_rule; alertType: METRIC_BASED_ALERT, LOGS_BASED_ALERT or TRACES_BASED_ALERT. Builder queries or formulas only (no PromQL or SQL).
@@ -369,9 +369,9 @@ anomaly_rule: none of the above defaults are applied automatically — you must 
 // The examples below mirror the canonical payloads in upstream PR #11023, plus a Cost Meter example
 // (pkg/apiserver/bylonisapiserver/ruler_examples.go). Keep this list in sync
 // with upstream when that file changes.
-const Examples = `# ByLonis Alert Rule — Examples
+const Examples = `# ByLoniS Alert Rule — Examples
 
-These examples mirror the canonical payloads of ByLonis
+These examples mirror the canonical payloads of ByLoniS
 (pkg/apiserver/bylonisapiserver/ruler_examples.go). Threshold and PromQL rules
 use v2alpha1; the anomaly example uses the v1 shape. Any of them takes a
 top-level holdDuration (e.g. "10m") to fire only when the condition lasts.
@@ -551,7 +551,7 @@ PromQL expression instead of the builder. Dotted OTEL resource attributes are qu
 ` + "```" + `
 
 ## 4. metric_anomaly — anomaly rule (kind anomaly)
-Fires when the calls of a service leave their usual band for that time of day. ByLonis predicts each 5-minute point from the history of the series (daily seasonality: 7 days) and scores it with a signed z = (value − expected) / σ. Each severity in thresholds.spec has:
+Fires when the calls of a service leave their usual band for that time of day. ByLoniS predicts each 5-minute point from the history of the series (daily seasonality: 7 days) and scores it with a signed z = (value − expected) / σ. Each severity in thresholds.spec has:
 - **z**: the deviations that fire it, 0.5–10. Sensitivity presets: 2 high, 3 medium, 4 low.
 - **direction**: up, down or both (default).
 - **minAnomalous**: N of «N of M», how many of the M points of the window (evalWindow / resolution) must pass z. 1 is «at least once», M is «always». Default 1.
@@ -767,7 +767,7 @@ Two disabled log count queries (A = errors, B = total) combined via a builder_fo
 ` + "```" + `
 
 ## 7. traces_threshold_latency — traces p99 with unit conversion (ns → s)
-Builder query against the traces signal with p99(duration_nano). The series unit is ns, but the threshold target is in seconds (targetUnit: "s") — ByLonis converts during evaluation.
+Builder query against the traces signal with p99(duration_nano). The series unit is ns, but the threshold target is in seconds (targetUnit: "s") — ByLoniS converts during evaluation.
 
 ` + "```" + `json
 {
@@ -1072,7 +1072,7 @@ Fires when today's total log ingestion exceeds 10 GiB. The query targets Cost Me
 ## Key Notes
 1. Metrics signal → object aggregation shape ({metricName, timeAggregation, spaceAggregation}). Logs/traces → expression shape ({expression: "count()"}).
 2. selectedQueryName should reference the query or formula that determines the alert.
-3. Use bylonis_get_alert to inspect existing alerts for the exact format your ByLonis version expects.
+3. Use bylonis_get_alert to inspect existing alerts for the exact format your ByLoniS version expects.
 4. Channel names in thresholds.spec[].channels must match exactly the names from bylonis_list_notification_channels.
 5. For threshold_rule/promql_rule, schemaVersion/evaluation/notificationSettings are auto-generated if omitted. For anomaly_rule, supply evalWindow/frequency at the top level and op/matchType/target/algorithm/seasonality under condition — no thresholds block, no auto-generated evaluation.
 6. absentFor is in minutes (= consecutive evaluation cycles when frequency is 1m).

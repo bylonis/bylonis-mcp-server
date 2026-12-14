@@ -46,7 +46,7 @@ func (s *ByLonis) GetTheme(ctx context.Context, path string) (json.RawMessage, e
 	if !matchesAny(themeReads, path) {
 		return nil, fmt.Errorf("not a path of the themes: %s", path)
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching themes from ByLonis", slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching themes from ByLoniS", slog.String("path", path))
 	return s.doRequest(ctx, http.MethodGet, s.baseURL+path, nil, DefaultQueryTimeout)
 }
 
@@ -58,6 +58,6 @@ func (s *ByLonis) SendTheme(ctx context.Context, method, path string, body any) 
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal the body: %w", err)
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Sending a theme to ByLonis", slog.String("method", method), slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Sending a theme to ByLoniS", slog.String("method", method), slog.String("path", path))
 	return s.doRequest(ctx, method, s.baseURL+path, bytes.NewReader(raw), DefaultQueryTimeout)
 }

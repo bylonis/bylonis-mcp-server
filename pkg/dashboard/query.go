@@ -1,7 +1,7 @@
 package dashboard
 
 const ClickhouseSqlQueryForMetrics = `
-ByLonis Metrics ClickHouse Query Examples
+ByLoniS Metrics ClickHouse Query Examples
 
 ================================================================================
 BASIC QUERIES
@@ -262,7 +262,7 @@ Legend Formatting:
 `
 
 const ClickhouseSqlQueryForLogs = `
-	ByLonis Logs ClickHouse Query Examples
+	ByLoniS Logs ClickHouse Query Examples
 
 ================================================================================
 ESSENTIAL PATTERNS
@@ -453,7 +453,7 @@ Indexed vs Non-Indexed Attributes:
 `
 
 const ClickhouseSqlQueryForTraces = `
-	ByLonis Traces ClickHouse Query Examples
+	ByLoniS Traces ClickHouse Query Examples
 
 ================================================================================
 ESSENTIAL PATTERNS
@@ -648,8 +648,8 @@ Performance Tips:
 `
 
 const Querybuilder = `
-ByLonis Query Builder Reference
-Consolidated guide for ByLonis Query Builder, search syntax, operators, and advanced querying.
+ByLoniS Query Builder Reference
+Consolidated guide for ByLoniS Query Builder, search syntax, operators, and advanced querying.
 
 ================================================================================
 METRICS NAMING CONVENTIONS (CRITICAL FOR QUERY BUILDER)
@@ -718,7 +718,7 @@ Common OpenTelemetry Collector Metrics:
   - otelcol_connector_received_items.sum
   - otelcol_connector_produced_items.sum
 
-Common ByLonis Metrics:
+Common ByLoniS Metrics:
   - bylonis_latency.sum
   - bylonis_latency.count
   - bylonis_latency.bucket
@@ -750,7 +750,7 @@ Legend Formatting:
   Examples:
     - groupBy service.name -> legend {{service.name}}
     - groupBy service.name and http.method -> legend {{service.name}} - {{http.method}}
-  Without legend, ByLonis shows raw query identifiers.
+  Without legend, ByLoniS shows raw query identifiers.
 
 Multi-Query Analysis:
   Combine queries with formulas:

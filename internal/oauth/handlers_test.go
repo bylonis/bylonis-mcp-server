@@ -404,7 +404,7 @@ func TestAuthorizeSubmitRejectsInvalidByLonisCredentials(t *testing.T) {
 	if submitRR.Header().Get("Location") != "" {
 		t.Fatalf("unexpected redirect location %q", submitRR.Header().Get("Location"))
 	}
-	if !strings.Contains(submitRR.Body.String(), "We couldn&#39;t sign in to that ByLonis instance. Check the URL and API key, then try again.") {
+	if !strings.Contains(submitRR.Body.String(), "We couldn&#39;t sign in to that ByLoniS instance. Check the URL and API key, then try again.") {
 		t.Fatalf("authorize POST body = %s", submitRR.Body.String())
 	}
 	if !strings.Contains(submitRR.Body.String(), `value="`+backendServer.URL+`"`) {
@@ -979,7 +979,7 @@ func TestRefreshTokenGrantRejectsDisallowedInstanceURL(t *testing.T) {
 		t.Fatalf("status = %d, want %d, body = %s", rr.Code, http.StatusBadRequest, rr.Body.String())
 	}
 	if strings.Contains(rr.Body.String(), "access_token") {
-		t.Fatalf("disallowed ByLonis URL must not be issued tokens, body = %s", rr.Body.String())
+		t.Fatalf("disallowed ByLoniS URL must not be issued tokens, body = %s", rr.Body.String())
 	}
 	if !strings.Contains(rr.Body.String(), "invalid_grant") {
 		t.Fatalf("expected invalid_grant error, body = %s", rr.Body.String())

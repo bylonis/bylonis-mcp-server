@@ -56,7 +56,7 @@ func TestReadOnlyOnlyUsesItsPaths(t *testing.T) {
 // An older ByLonis does not know the path, and its web app answers with its page.
 func TestReadOnlyNotInThisVersion(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<!doctype html><html><head><title>ByLonis</title></head></html>"))
+		_, _ = w.Write([]byte("<!doctype html><html><head><title>ByLoniS</title></head></html>"))
 	}))
 	defer server.Close()
 	client := NewClient(logpkg.New("error"), server.URL, "key", "BYLONIS-API-KEY", nil)

@@ -32,7 +32,7 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"List all notification channels configured in ByLonis.\n\n"+
+			"List all notification channels configured in ByLoniS.\n\n"+
 				"Returns channel id, name, type (slack, webhook, pagerduty, email, opsgenie, msteams), "+
 				"configuration details, and timestamps.\n\n"+
 				"Secrets (webhook URLs, API and routing keys, passwords, tokens) are never returned: they come as \"<secret>\".\n\n"+
@@ -52,7 +52,7 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 		mcp.WithIdempotentHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"Create a notification channel in ByLonis and send a test notification to verify it works.\n\n"+
+			"Create a notification channel in ByLoniS and send a test notification to verify it works.\n\n"+
 				"SUPPORTED TYPES: slack, webhook, pagerduty, email, opsgenie, msteams\n\n"+
 				"REQUIRED FIELDS BY TYPE:\n"+
 				"- slack: name, slack_api_url (Slack incoming webhook URL)\n"+
@@ -110,10 +110,10 @@ func (h *Handler) RegisterNotificationChannelHandlers(s *server.MCPServer) {
 		mcp.WithIdempotentHintAnnotation(true),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"Update an existing notification channel in ByLonis and send a test notification to verify it works.\n\n"+
+			"Update an existing notification channel in ByLoniS and send a test notification to verify it works.\n\n"+
 				"IMPORTANT: This replaces the full channel configuration. All fields must be provided, not just the ones being changed, "+
 				"except the secrets (slack_api_url, webhook_url, webhook_password, pagerduty_routing_key, opsgenie_api_key, msteams_webhook_url): "+
-				"ByLonis never returns them, so omit them to keep the saved value, or provide a new one to replace it. "+
+				"ByLoniS never returns them, so omit them to keep the saved value, or provide a new one to replace it. "+
 				"Never pass \"<secret>\" as a value of your own. To keep a webhook's basic authentication, provide webhook_username.\n\n"+
 				"EMAIL: the saved template (email_html), headers (email_headers, with the subject) and SMTP connection are kept when omitted, "+
 				"so to add a recipient pass only id, type, name and the whole email_to. Read the channel with bylonis_get_notification_channel first: "+

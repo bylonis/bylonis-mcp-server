@@ -427,7 +427,7 @@ func TestAuthMiddlewareRejectsInstanceURLNotInAllowlist(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rr.Code, http.StatusForbidden)
 	}
 	if nextCalled {
-		t.Fatalf("next handler must not run for a disallowed ByLonis URL")
+		t.Fatalf("next handler must not run for a disallowed ByLoniS URL")
 	}
 }
 
@@ -895,7 +895,7 @@ func TestAuthMiddlewareAuthFailureTelemetryBranches(t *testing.T) {
 			wantMode:   authModeOAuthAccessToken,
 		},
 		{
-			name: "invalid ByLonis URL",
+			name: "invalid ByLoniS URL",
 			setup: func(req *http.Request) {
 				req.Header.Set("Authorization", "Bearer raw-api-key")
 				req.Header.Set("X-ByLonis-URL", "https://tenant.example.com/path")
@@ -905,7 +905,7 @@ func TestAuthMiddlewareAuthFailureTelemetryBranches(t *testing.T) {
 			wantMode:   authModeAuthorizationAPIKey,
 		},
 		{
-			name: "missing ByLonis URL",
+			name: "missing ByLoniS URL",
 			setup: func(req *http.Request) {
 				req.Header.Set("BYLONIS-API-KEY", "api-key")
 			},
