@@ -324,6 +324,7 @@ func (m *MCPServer) Run(ctx context.Context) error {
 		server.WithToolCapabilities(false),
 		server.WithInstructions(instructions.ServerInstructions),
 		server.WithHooks(m.buildHooks()),
+		server.WithToolFilter(m.toolFilter),
 		server.WithToolHandlerMiddleware(m.loggingMiddleware()),
 		server.WithRecovery(),
 	)
