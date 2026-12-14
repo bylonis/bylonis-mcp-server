@@ -13,7 +13,7 @@ import (
 
 type Config struct {
 	URL string
-	// IAOpsURL es la API de IA OPS del tenant (p. ej. https://houston.bylonis.ai/ia-ops-api), para
+	// IAOpsURL es la API de IA OPS del tenant (p. ej. https://acme.example/ia-ops-api), para
 	// bylonis_ask_ia_ops (bylonis#1053). Vacía: la herramienta no se registra.
 	IAOpsURL      string
 	APIKey        string
