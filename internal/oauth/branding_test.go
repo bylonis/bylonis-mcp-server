@@ -12,7 +12,7 @@ func TestAuthorizePageDoesNotMentionSigNoz(t *testing.T) {
 	var buf bytes.Buffer
 	data := authorizeTemplateData{
 		ClientName:   "Example client",
-		ByLonisURL:   "https://houston.bylonis.ai",
+		ByLonisURL:   "https://acme.example",
 		ErrorMessage: "Enter your ByLoniS API key to continue.",
 	}
 	if err := authorizePageTemplate.Execute(&buf, data); err != nil {

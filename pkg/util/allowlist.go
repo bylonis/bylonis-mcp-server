@@ -24,7 +24,7 @@ type InstanceURLAllowlist struct {
 //   - an exact hostname, e.g. "bylonis.example.com"; or
 //   - a wildcard "*.suffix", e.g. "*.bylonis.ai", matching any host ending
 //     in ".suffix" across labels ("*.bylonis.ai" matches
-//     "houston.eu.bylonis.ai"); the bare apex "bylonis.ai" is not.
+//     "acme.eu.bylonis.ai"); the bare apex "bylonis.ai" is not.
 //
 // Matching is host-only and case-insensitive; a pasted scheme/port/path in an
 // entry is stripped to the bare host.
