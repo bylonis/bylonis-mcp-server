@@ -94,7 +94,7 @@ func TestAIGatewayUsageRefusesWhatCouldBreakTheQuery(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, result.IsError, "%v", args)
 	}
-	assert.Empty(t, bodies, "nothing reached ByLonis")
+	assert.Empty(t, bodies, "nothing reached ByLoniS")
 }
 
 const aiBudgetsAnswer = `{"status":"success","data":[

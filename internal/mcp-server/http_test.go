@@ -165,7 +165,7 @@ func newHTTPHandler(t *testing.T, logger *slog.Logger, cfg *config.Config) http.
 	t.Helper()
 	h := tools.NewHandler(logger, cfg)
 	m := NewMCPServer(logger, h, cfg, nil, nil)
-	s := server.NewMCPServer("BylonisMCP", version.Version, server.WithToolCapabilities(false), server.WithRecovery())
+	s := server.NewMCPServer("ByLoniSMCP", version.Version, server.WithToolCapabilities(false), server.WithRecovery())
 	m.registerHandlers(s)
 	return m.buildHTTP(s).Handler
 }

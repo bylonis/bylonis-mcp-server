@@ -22,7 +22,7 @@ func (h *Handler) RegisterQueryBuilderV5Handlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithString("searchContext", mcp.Description("The user's original question or search text that triggered this tool call. Always include the user's raw query here for better results.")),
 		mcp.WithDescription(
-			"Execute a ByLonis Query Builder v5 query.\n\n"+
+			"Execute a ByLoniS Query Builder v5 query.\n\n"+
 				"REQUIRED: Read bylonis://traces/query-builder-guide BEFORE building any query. "+
 				"It documents filter expression syntax, correct field names (camelCase vs dot notation), "+
 				"and complete working examples.\n\n"+
@@ -30,7 +30,7 @@ func (h *Handler) RegisterQueryBuilderV5Handlers(s *server.MCPServer) {
 				"OTel metric names with dots MUST use the Prometheus 3.x UTF-8 quoted-selector form ({\"metric.name.with.dots\"}). "+
 				"Underscored / __name__ / bare-dotted forms silently return no data.",
 		),
-		mcp.WithObject("query", mcp.Required(), mcp.Description("Complete ByLonis Query Builder v5 JSON object with schemaVersion, start, end, requestType, compositeQuery, formatOptions, and variables")),
+		mcp.WithObject("query", mcp.Required(), mcp.Description("Complete ByLoniS Query Builder v5 JSON object with schemaVersion, start, end, requestType, compositeQuery, formatOptions, and variables")),
 	)
 
 	addTool(s, executeQuery, h.handleExecuteBuilderQuery)
@@ -38,7 +38,7 @@ func (h *Handler) RegisterQueryBuilderV5Handlers(s *server.MCPServer) {
 	tracesQueryBuilderGuide := mcp.NewResource(
 		"bylonis://traces/query-builder-guide",
 		"Traces Query Builder Guide",
-		mcp.WithResourceDescription("ByLonis Query Builder v5 traces guide: filter expression syntax (string, not structured object), built-in span column names (camelCase, no fieldContext), resource/tag attribute naming (dot notation + fieldContext), and complete working examples for raw, aggregation, and time series queries."),
+		mcp.WithResourceDescription("ByLoniS Query Builder v5 traces guide: filter expression syntax (string, not structured object), built-in span column names (camelCase, no fieldContext), resource/tag attribute naming (dot notation + fieldContext), and complete working examples for raw, aggregation, and time series queries."),
 		mcp.WithMIMEType("text/plain"),
 	)
 

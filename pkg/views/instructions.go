@@ -5,10 +5,10 @@
 package views
 
 // Instructions is the body of bylonis://view/instructions.
-const Instructions = `# ByLonis Saved View Schema
+const Instructions = `# ByLoniS Saved View Schema
 
 A saved view is a reusable snapshot of an Explorer query. It maps 1:1
-to the "Saved Views" feature in the ByLonis UI (traces-explorer,
+to the "Saved Views" feature in the ByLoniS UI (traces-explorer,
 logs-explorer, metrics-explorer).
 
 ## SavedView fields
@@ -57,7 +57,7 @@ The server rejects them with HTTP 400 "failed to validate request body".
 | signal       | string   | Required. MUST match sourcePage: "traces" / "logs" / "metrics" |
 | source       | string   | Usually "". Set "meter" (metrics views only) to save a Cost Meter usage/billing view |
 | stepInterval | integer  | Seconds per bucket. 0 for list panels, e.g. 60 for graphs |
-| filter       | object   | { "expression": "ByLonis filter expression" } |
+| filter       | object   | { "expression": "ByLoniS filter expression" } |
 | having       | object   | { "expression": "" } unless aggregating |
 | aggregations | array    | Required for metrics graphs (see metrics example) |
 

@@ -23,7 +23,7 @@ func listEveryTool(t *testing.T) []mcp.Tool {
 	t.Helper()
 	cfg := &config.Config{ClientCacheSize: 8, ClientCacheTTL: 5 * time.Minute, IAOpsURL: "http://ia-ops.example"}
 	m := &MCPServer{handler: tools.NewHandler(logpkg.New("error"), cfg), config: cfg}
-	s := server.NewMCPServer("BylonisMCP", version.Version, server.WithToolCapabilities(false))
+	s := server.NewMCPServer("ByLoniSMCP", version.Version, server.WithToolCapabilities(false))
 	m.registerHandlers(s)
 
 	c, err := mcpclient.NewInProcessClient(s)

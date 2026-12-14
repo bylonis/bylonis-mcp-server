@@ -45,10 +45,10 @@ func (h *Handler) RegisterThemeHandlers(s *server.MCPServer) {
 	prompt := mcp.WithString("prompt", mcp.Description("Not available yet: a natural-language description is rejected. Leave it empty."))
 
 	addTool(s, readOnly("bylonis_get_design_surface",
-		"Describes what a theme of ByLonis is made of, before generating or editing one: the modes (light, dark), the 48 semantic color tokens with their group (surfaces, text, accent, status, charts), the personalities of the generator, the contrast pairs with their WCAG 2.1 minimum, the accepted color formats (#rrggbb, #rrggbbaa, oklch(L C H[/A])) and the built-in themes."),
+		"Describes what a theme of ByLoniS is made of, before generating or editing one: the modes (light, dark), the 48 semantic color tokens with their group (surfaces, text, accent, status, charts), the personalities of the generator, the contrast pairs with their WCAG 2.1 minimum, the accepted color formats (#rrggbb, #rrggbbaa, oklch(L C H[/A])) and the built-in themes."),
 		h.handleGetDesignSurface)
 	addTool(s, dryRun("bylonis_generate_theme",
-		"Generates a theme (both modes, every token) with the deterministic engine of ByLonis from a base color, the colors of a logo and/or a personality; it corrects the lightness until every contrast pair passes. Saves nothing: show it, adjust it with bylonis_patch_theme_tokens and save it with bylonis_save_theme. Give at least one of base_color, palette_from_image, personality. Needs an administrator API key.",
+		"Generates a theme (both modes, every token) with the deterministic engine of ByLoniS from a base color, the colors of a logo and/or a personality; it corrects the lightness until every contrast pair passes. Saves nothing: show it, adjust it with bylonis_patch_theme_tokens and save it with bylonis_save_theme. Give at least one of base_color, palette_from_image, personality. Needs an administrator API key.",
 		mcp.WithString("base_color", mcp.Description("Base color: #rrggbb, #rrggbbaa or oklch(L C H). It becomes the accent; e.g. '#3b82f6'.")),
 		mcp.WithArray("palette_from_image", mcp.WithStringItems(), mcp.Description("Up to 8 colors extracted from a logo or image (only the hex values, never the image), the dominant first: it is the accent when base_color is absent, and the second is the brand color.")),
 		mcp.WithString("personality", mcp.Enum("technical-dark", "clean-light", "corporate", "high-contrast"), mcp.Description("Style of the neutrals and the contrast: technical-dark, clean-light, corporate or high-contrast (text at 7:1). Alone, it uses a default base color.")),
@@ -74,7 +74,7 @@ func (h *Handler) RegisterThemeHandlers(s *server.MCPServer) {
 		mcp.WithString("theme_id", mcp.Required(), mcp.Description("Id of the theme, or 'bylonis' for the built-in one."))),
 		h.handleGetTheme)
 	addTool(s, write("bylonis_save_theme",
-		"Saves a theme: a new one, or the given theme_id updated (the built-in one cannot change). Failing the contrast does not prevent saving, but such a theme cannot be the theme of the organization. It does not make it the theme of the organization: an administrator picks that in ByLonis. Needs an administrator API key.",
+		"Saves a theme: a new one, or the given theme_id updated (the built-in one cannot change). Failing the contrast does not prevent saving, but such a theme cannot be the theme of the organization. It does not make it the theme of the organization: an administrator picks that in ByLoniS. Needs an administrator API key.",
 		mcp.WithString("theme_id", mcp.Description("Id of the theme to update; omit it to create a new theme.")),
 		mcp.WithString("name", mcp.Required(), mcp.Description("Name of the theme, unique in the organization.")),
 		themeObject("modes", "The colors: {\"light\": {...}, \"dark\": {...}} with every token (the modes of bylonis_generate_theme or bylonis_patch_theme_tokens).", mcp.Required())),
@@ -395,7 +395,7 @@ func (h *Handler) handleSaveTheme(ctx context.Context, req mcp.CallToolRequest) 
 		return mcp.NewToolResultError(err.Error()), nil
 	}
 	report := contrastReport(asMap(theme["contrast"]))
-	next := "Saved. It is not the theme of the organization: an administrator picks that in ByLonis."
+	next := "Saved. It is not the theme of the organization: an administrator picks that in ByLoniS."
 	if ok, _ := report["ok"].(bool); !ok {
 		next = "Saved, but it fails the contrast checks: it cannot be the theme of the organization until they pass (fix the failing pairs with bylonis_patch_theme_tokens)."
 	}

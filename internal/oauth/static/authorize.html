@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Authorize ByLonis MCP</title>
+  <title>Authorize ByLoniS MCP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -349,7 +349,7 @@
         <rect width="100" height="100" fill="url(#g1)" rx="20" />
         <text x="50" y="62" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="800" fill="#fff">B</text>
       </svg>
-      <span class="logo-text">ByLonis</span>
+      <span class="logo-text">ByLoniS</span>
     </a>
   </header>
 
@@ -362,7 +362,7 @@
       </svg>
     </div>
     <h1>Authorize access</h1>
-    <p class="subtitle">Enter the ByLonis instance URL and API key you want this MCP client to use.</p>
+    <p class="subtitle">Enter the ByLoniS instance URL and API key you want this MCP client to use.</p>
 
     <div class="card">
       <div class="client-badge">
@@ -376,17 +376,17 @@
 
       <form method="post" action="{{.AuthorizePath}}">
         <div class="field">
-          <label for="bylonis_url">ByLonis Instance URL</label>
+          <label for="bylonis_url">ByLoniS Instance URL</label>
           <input id="bylonis_url" name="bylonis_url" type="text" value="{{.ByLonisURL}}"
             placeholder="your-tenant.bylonis.ai" required>
-          <div class="input-note">Paste the URL of your ByLonis instance.</div>
+          <div class="input-note">Paste the URL of your ByLoniS instance.</div>
         </div>
 
         <div class="field">
           <label for="api_key">API Key</label>
-          <input id="api_key" name="api_key" type="password" placeholder="Paste your ByLonis API key" required>
+          <input id="api_key" name="api_key" type="password" placeholder="Paste your ByLoniS API key" required>
           <div class="field-hint">
-            Create one in Settings → Service Accounts of your ByLonis instance.
+            Create one in Settings → Service Accounts of your ByLoniS instance.
           </div>
         </div>
 
@@ -418,7 +418,7 @@
         <path stroke-linecap="round" stroke-linejoin="round"
           d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
       </svg>
-      <p>Your credentials stay within the ByLonis MCP server and are exchanged for scoped OAuth tokens.</p>
+      <p>Your credentials stay within the ByLoniS MCP server and are exchanged for scoped OAuth tokens.</p>
     </div>
 
     <!-- Footer -->

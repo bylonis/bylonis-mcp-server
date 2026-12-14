@@ -22,7 +22,7 @@ func (s *ByLonis) GetFleet(ctx context.Context, path string, query url.Values) (
 	if len(query) > 0 {
 		reqURL += "?" + query.Encode()
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching fleet data from ByLonis", slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching fleet data from ByLoniS", slog.String("path", path))
 	return s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 }
 
@@ -33,7 +33,7 @@ func (s *ByLonis) GetCapacityResources(ctx context.Context, query url.Values) (j
 	if len(query) > 0 {
 		reqURL += "?" + query.Encode()
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching capacity resources from ByLonis")
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Fetching capacity resources from ByLoniS")
 	return s.doRequest(ctx, http.MethodGet, reqURL, nil, DefaultQueryTimeout)
 }
 
@@ -58,6 +58,6 @@ func (s *ByLonis) PostFleet(ctx context.Context, path string, body any) (json.Ra
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal the body: %w", err)
 	}
-	s.logger.DebugContext(s.ensureTenantContext(ctx), "Sending a fleet proposal to ByLonis", slog.String("path", path))
+	s.logger.DebugContext(s.ensureTenantContext(ctx), "Sending a fleet proposal to ByLoniS", slog.String("path", path))
 	return s.doRequest(ctx, http.MethodPost, s.baseURL+path, bytes.NewReader(raw), DefaultQueryTimeout)
 }
