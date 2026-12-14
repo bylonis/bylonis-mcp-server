@@ -1837,3 +1837,21 @@ func TestDoRequest_WebPageInsteadOfJSONIsAnError(t *testing.T) {
 	assert.Contains(t, err.Error(), "does not have that API route")
 	assert.ErrorAs(t, err, new(ErrNoSuchRoute))
 }
+
+func TestParseAnalyticsIdentityRoles(t *testing.T) {
+	id, err := parseAnalyticsIdentity([]byte(`{"data":{"id":"1","orgId":"o","name":"n","serviceAccountRoles":[{"role":{"name":"bylonis-viewer"}},{"role":null}]}}`), "service_account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(id.Roles) != 1 || id.Roles[0] != "bylonis-viewer" {
+		t.Fatalf("roles = %v", id.Roles)
+	}
+	id, err = parseAnalyticsIdentity([]byte(`{"data":{"id":"1","orgId":"o","displayName":"n","userRoles":[{"role":{"name":"bylonis-admin"}}]}}`), "user")
+	if err != nil || len(id.Roles) != 1 || id.Roles[0] != "bylonis-admin" {
+		t.Fatalf("roles = %v err=%v", id.Roles, err)
+	}
+	id, err = parseAnalyticsIdentity([]byte(`{"data":{"id":"1","orgId":"o","name":"n"}}`), "service_account")
+	if err != nil || len(id.Roles) != 0 {
+		t.Fatalf("roles = %v err=%v", id.Roles, err)
+	}
+}

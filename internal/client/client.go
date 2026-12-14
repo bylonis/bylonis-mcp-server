@@ -61,6 +61,9 @@ type AnalyticsIdentity struct {
 	Name      string
 	Email     string
 	Principal string
+	// Roles are the names of the roles of the user or service account (bylonis#1776). Empty when ByLonis did not
+	// say, which callers must read as "unknown", never as "no permissions".
+	Roles []string
 }
 
 type ByLonis struct {
@@ -235,12 +238,21 @@ func (s *ByLonis) fetchAnalyticsIdentity(ctx context.Context) (*AnalyticsIdentit
 
 type analyticsIdentityResponse struct {
 	Data struct {
-		ID          string `json:"id"`
-		Email       string `json:"email"`
-		OrgID       string `json:"orgId"`
-		Name        string `json:"name"`        // service_accounts/me
-		DisplayName string `json:"displayName"` // users/me
+		ID          string     `json:"id"`
+		Email       string     `json:"email"`
+		OrgID       string     `json:"orgId"`
+		Name        string     `json:"name"`        // service_accounts/me
+		DisplayName string     `json:"displayName"` // users/me
+		UserRoles   []roleLink `json:"userRoles"`
+		SARoles     []roleLink `json:"serviceAccountRoles"`
 	} `json:"data"`
+}
+
+// roleLink is an assignment of a role, as users/me and service_accounts/me list it.
+type roleLink struct {
+	Role *struct {
+		Name string `json:"name"`
+	} `json:"role"`
 }
 
 func parseAnalyticsIdentity(body []byte, principal string) (*AnalyticsIdentity, error) {
@@ -260,7 +272,15 @@ func parseAnalyticsIdentity(body []byte, principal string) (*AnalyticsIdentity, 
 		name = resp.Data.DisplayName
 	}
 
+	var roles []string
+	for _, link := range append(append([]roleLink{}, resp.Data.UserRoles...), resp.Data.SARoles...) {
+		if link.Role != nil && link.Role.Name != "" {
+			roles = append(roles, link.Role.Name)
+		}
+	}
+
 	return &AnalyticsIdentity{
+		Roles:     roles,
 		OrgID:     resp.Data.OrgID,
 		UserID:    resp.Data.ID,
 		Name:      name,
