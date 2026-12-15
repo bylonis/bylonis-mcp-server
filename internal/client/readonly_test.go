@@ -71,3 +71,24 @@ func TestReadOnlyNotInThisVersion(t *testing.T) {
 		t.Errorf("expected ErrNotInThisVersion, got %v", err)
 	}
 }
+
+// Since bylonis#1837 the route a ByLoniS does not have answers a JSON 404 route_not_found.
+func TestReadOnlyNotInThisVersionRouteNotFound(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"status":"error","error":{"code":"route_not_found","message":"this version of ByLoniS has no route"}}`))
+	}))
+	defer server.Close()
+	client := NewClient(logpkg.New("error"), server.URL, "key", "BYLONIS-API-KEY", nil)
+
+	_, err := client.GetReadOnly(context.Background(), "/api/v1/events", url.Values{"start": {"1"}, "end": {"2"}})
+	var notThere ErrNotInThisVersion
+	if !errors.As(err, &notThere) || notThere.Path != "/api/v1/events" {
+		t.Errorf("expected ErrNotInThisVersion, got %v", err)
+	}
+	_, err = client.PostReadOnly(context.Background(), "/api/v5/logs/patterns", nil, []byte(`{}`))
+	if !errors.As(err, &notThere) {
+		t.Errorf("expected ErrNotInThisVersion, got %v", err)
+	}
+}
