@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -1836,6 +1837,44 @@ func TestDoRequest_WebPageInsteadOfJSONIsAnError(t *testing.T) {
 	assert.Contains(t, err.Error(), "/api/v2/services")
 	assert.Contains(t, err.Error(), "does not have that API route")
 	assert.ErrorAs(t, err, new(ErrNoSuchRoute))
+}
+
+// Since bylonis#1837 a ByLoniS answers a route it does not have with a JSON 404 route_not_found (405
+// method_not_allowed for another method): the same error as the page. A 404 of the API itself is not.
+func TestDoRequest_RouteNotFoundIsAnError(t *testing.T) {
+	testCases := []struct {
+		name    string
+		status  int
+		body    string
+		noRoute bool
+	}{
+		{name: "RouteNotFound", status: http.StatusNotFound, body: `{"status":"error","error":{"code":"route_not_found","message":"this version of ByLoniS has no route GET /api/v2/services"}}`, noRoute: true},
+		{name: "MethodNotAllowed", status: http.StatusMethodNotAllowed, body: `{"status":"error","error":{"code":"method_not_allowed","message":"the route /api/v2/services does not accept POST"}}`, noRoute: true},
+		{name: "APINotFound", status: http.StatusNotFound, body: `{"status":"error","error":{"code":"dashboard_not_found","message":"no dashboard"}}`},
+		{name: "PlainNotFound", status: http.StatusNotFound, body: `404 page not found`},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tc.status)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer srv.Close()
+
+			c := NewClient(logpkg.New("error"), srv.URL, "test-key", "BYLONIS-API-KEY", nil)
+
+			_, err := c.ListServices(context.Background(), "1", "2")
+			require.Error(t, err)
+			var noRoute ErrNoSuchRoute
+			assert.Equal(t, tc.noRoute, errors.As(err, &noRoute), err.Error())
+			if tc.noRoute {
+				assert.Equal(t, "/api/v2/services", noRoute.Path)
+				assert.Contains(t, err.Error(), "does not have that API route")
+			}
+		})
+	}
 }
 
 func TestParseAnalyticsIdentityRoles(t *testing.T) {

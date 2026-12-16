@@ -50,8 +50,9 @@ func matchesPath(patterns []*regexp.Regexp, path string) bool {
 	return false
 }
 
-// ErrNotInThisVersion is the error of an endpoint that the ByLonis of the tenant does not have yet. Its web app
-// answers the paths the API does not know with its page, 200 and HTML, instead of a 404.
+// ErrNotInThisVersion is the error of an endpoint that the ByLonis of the tenant does not have yet. Up to
+// v1.0.12-rc.49 its web app answers the paths the API does not know with its page, 200 and HTML; since bylonis#1837,
+// with a JSON 404 route_not_found (see ErrNoSuchRoute).
 type ErrNotInThisVersion struct{ Path string }
 
 func (e ErrNotInThisVersion) Error() string {

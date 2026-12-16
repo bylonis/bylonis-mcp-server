@@ -447,6 +447,12 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 			return respBody, nil
 		}
 
+		// A ByLoniS that answers the paths it does not know with a JSON error says so with its code (bylonis#1837).
+		if code, ok := noSuchRouteCode(resp.StatusCode, respBody); ok {
+			s.logger.WarnContext(ctx, "ByLoniS does not have the API route", slog.String("url", reqURL), slog.Int("status", resp.StatusCode))
+			return nil, ErrNoSuchRoute{Path: req.URL.Path, Status: resp.StatusCode, Code: code}
+		}
+
 		// Retry on transient server errors.
 		if isRetryableStatus(resp.StatusCode) && attempt < maxRetries-1 {
 			truncatedBody := logpkg.TruncBody(respBody)
@@ -484,12 +490,44 @@ func (s *ByLonis) doRequest(ctx context.Context, method, reqURL string, body io.
 	return nil, lastErr
 }
 
-// ErrNoSuchRoute is the answer of a path the API of ByLonis does not have: its web app answers it with its page,
-// 200 and HTML. The MCP server and ByLonis are of versions that do not match.
-type ErrNoSuchRoute struct{ Path string }
+// ErrNoSuchRoute is the answer of a path the API of ByLonis does not have. Up to v1.0.12-rc.49 its web app answers it
+// with its page, 200 and HTML; since bylonis#1837, with 404 route_not_found (or 405 method_not_allowed when the
+// route exists with another method). The MCP server and ByLonis are of versions that do not match.
+type ErrNoSuchRoute struct {
+	Path string
+	// Status and Code are those of the JSON error; zero for the web page.
+	Status int
+	Code   string
+}
 
 func (e ErrNoSuchRoute) Error() string {
+	if e.Status != 0 {
+		return fmt.Sprintf("ByLoniS answered %s with %d %s: this ByLoniS does not have that API route; the versions of the MCP server and of ByLoniS do not match", e.Path, e.Status, e.Code)
+	}
 	return fmt.Sprintf("ByLoniS answered %s with a web page, not with data: this ByLoniS does not have that API route; the versions of the MCP server and of ByLoniS do not match", e.Path)
+}
+
+// noSuchRouteCode tells the error of the router of ByLoniS (a path or a method it does not have) from a 404 of the API
+// itself, such as a dashboard that does not exist, by the code of the error.
+func noSuchRouteCode(status int, body []byte) (string, bool) {
+	if status != http.StatusNotFound && status != http.StatusMethodNotAllowed {
+		return "", false
+	}
+	var parsed struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(body, &parsed) != nil {
+		return "", false
+	}
+	switch code := parsed.Error.Code; {
+	case status == http.StatusNotFound && code == "route_not_found":
+		return code, true
+	case status == http.StatusMethodNotAllowed && code == "method_not_allowed":
+		return code, true
+	}
+	return "", false
 }
 
 func isRetryableStatus(code int) bool {
