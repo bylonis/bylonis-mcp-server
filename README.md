@@ -110,6 +110,7 @@ The server's variables are listed under [Environment Variables](#environment-var
 "Which alert rules make noise, and what hold would fix them?"
 "What is new in the logs of the API since yesterday?"
 "Is the collector of madrid-k3s up to date, and how is its upgrade going?"
+"Which synthetic checks are failing, and why did the last run of the login check fail?"
 ```
 
 ## Available Tools
@@ -193,6 +194,16 @@ The server's variables are listed under [Environment Variables](#environment-var
 | `bylonis_list_collector_versions` | Versions of the collector, their status and advisories, and the version each fleet runs |
 | `bylonis_list_fleet_upgrades` | Upgrades of the collector of the fleets, and the upgrade windows of a fleet |
 | `bylonis_get_fleet_upgrade` | One upgrade with its hosts in their batches and its history |
+| `bylonis_list_synthetic_checks` | List the synthetic checks with their status, availability of the last 24 hours, last run and failing locations |
+| `bylonis_get_synthetic_check` | One synthetic check with its configuration: request or steps, assertions, interval, locations and alert. Never a secret |
+| `bylonis_get_synthetic_check_summary` | Availability and latency (average, p50, p95, p99) of a check over a window, per location and all together |
+| `bylonis_get_synthetic_check_timeseries` | Duration, duration of each phase (dns, connect, tls, wait, download) and availability of a check over time, per location |
+| `bylonis_list_synthetic_check_runs` | The runs of a check, newest first, filtered by location, result or trigger |
+| `bylonis_get_synthetic_check_run` | One run in detail: assertions, timings, request and response headers, start of the body, certificate, steps |
+| `bylonis_list_synthetic_locations` | Where checks run from (private sites and the managed location) and the state of each |
+| `bylonis_run_synthetic_check` | Ask the locations of a check to run it now (editor role); the result is read afterwards |
+| `bylonis_pause_synthetic_check` | Pause a synthetic check (editor role) |
+| `bylonis_resume_synthetic_check` | Resume a paused synthetic check (editor role) |
 
 <details>
 <summary><strong>Parameter Reference</strong></summary>
@@ -652,6 +663,54 @@ person asks for in the card of the node.
     `sections` (comma-separated names); `maxChars` per section (default 20000, max 200000). A log keeps its end.
   - `bylonis_list_fleet_diagnostics`: `hostname`, `nodeId` or `agentId`.
 - **Read only:** there is no tool to create one.
+
+### Synthetic Monitoring (bylonis#1969, bylonis#1981)
+
+Tools over the synthetic checks of ByLoniS: probes that call an HTTP endpoint, a multistep API flow, a TCP port, a
+host (ICMP), a DNS name or a TLS certificate every interval, from private locations (a site with a runner) or from
+the location managed by ByLoniS.
+
+- **What the client may call:** GETs of `/api/v1/synthetics/checks`, `/summary`, `/locations` and, of one check,
+  the check, its `/summary`, `/timeseries`, `/runs` and `/runs/{runId}`; POSTs of a check's `/run`, `/pause` and
+  `/resume`. Nothing else: no tool creates, edits or deletes a check or a maintenance window.
+- **Secrets:** no tool reads or writes one, and the client refuses the path `/api/v1/synthetics/secrets`. A check
+  names its secrets as `{{ NAME }}`; ByLoniS never returns their values and the probe replaces them with
+  `[REDACTED]` in every run. `bylonis_get_synthetic_check` also hides a credential someone wrote by hand in a
+  header (`Authorization`, `Cookie`, `X-Api-Key`…), and the list and the pause/resume answers carry no
+  configuration at all.
+- **Write tools:** `bylonis_run_synthetic_check`, `bylonis_pause_synthetic_check` and
+  `bylonis_resume_synthetic_check` are annotated as writes (`readOnlyHint: false`, not destructive; pause and
+  resume idempotent), so `tools/list` hides them from a key that is only viewer and a client can ask before
+  calling them. ByLoniS asks for the editor role (permission `synthetics.write`) and audits them.
+- **Feature off:** while the flag `enable_synthetics` is off for the organization, every route answers 404
+  `feature_disabled` and the tools answer "Synthetic Monitoring is not enabled in this ByLoniS". A ByLoniS older
+  than the module answers that the tenant has to be upgraded. A check or a run that does not exist keeps the 404
+  of the API.
+- **Check and location by name:** every tool of one check takes `checkId` or `name` (exact, case-insensitive;
+  similar names are suggested), and a location goes by id (`site:<id>`, `managed:<name>`) or by name.
+- **Window:** `timeRange` (`<n>m`, `<n>h`, `<n>d`; default `24h`) or `start`/`end` (RFC 3339 or milliseconds), at
+  most 31 days.
+
+Parameters:
+
+- `bylonis_list_synthetic_checks`: `type`, `enabled`, `location`, `tag`, `search`, `status` (`passed`, `failed`,
+  `degraded`, `no_data`), `limit` (default 50, max 200), `offset`. The status comes from one query of ByLoniS
+  over the last 24 hours; when it cannot be read the checks are still listed, with `statusUnavailable`.
+- `bylonis_get_synthetic_check`: `checkId` or `name`.
+- `bylonis_get_synthetic_check_summary`: the check and the window.
+- `bylonis_get_synthetic_check_timeseries`: the check, the window, `step` (seconds, 30 at least; by default about
+  60 points per series), `aggregation` (`avg`, `min`, `max`, `p50`, `p95`, `p99`), `location`, `metrics`
+  (`duration`, `phase`, `availability`).
+- `bylonis_list_synthetic_check_runs`: the check, the window, `location`, `status` (`passed`, `failed`), `trigger`
+  (`schedule`, `run_now`), `limit` (default 50, max 200), `cursor` (the `nextCursor` of the previous page).
+- `bylonis_get_synthetic_check_run`: the check, `runId` and `at` (the `atMs` of the run in the list; without it
+  ByLoniS looks over the last 31 days).
+- `bylonis_list_synthetic_locations`: none.
+- `bylonis_run_synthetic_check`: the check and `locations` (comma-separated; default every location of the
+  check). It answers with the pending runs, not with results: the run of each location is found afterwards in
+  `bylonis_list_synthetic_check_runs` with `trigger` `run_now`, by its `runRequestId`. ByLoniS refuses (429) a
+  second run of a check at a location within 10 seconds.
+- `bylonis_pause_synthetic_check`, `bylonis_resume_synthetic_check`: the check.
 
 ### Proposals of IA OPS (bylonis#459)
 

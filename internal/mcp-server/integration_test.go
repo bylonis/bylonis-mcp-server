@@ -50,6 +50,7 @@ func buildTestServer(t *testing.T) *server.MCPServer {
 	handler.RegisterNotificationChannelHandlers(s)
 	handler.RegisterFleetHandlers(s)
 	handler.RegisterCapacityHandlers(s)
+	handler.RegisterSyntheticsHandlers(s)
 	handler.RegisterAIGatewayHandlers(s)
 	handler.RegisterProposalHandlers(s)
 	handler.RegisterThemeHandlers(s)
@@ -94,7 +95,7 @@ func TestIntegration_InitializeAndListTools(t *testing.T) {
 		t.Fatalf("ListTools failed: %v", err)
 	}
 
-	const expectedToolCount = 61
+	const expectedToolCount = 71
 	if len(toolsResult.Tools) != expectedToolCount {
 		t.Errorf("expected %d tools, got %d", expectedToolCount, len(toolsResult.Tools))
 		for _, tool := range toolsResult.Tools {

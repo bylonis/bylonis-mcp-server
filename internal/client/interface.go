@@ -68,4 +68,10 @@ type Client interface {
 	// PostReadOnly sends the POSTs that save nothing (bylonis#1024): the patterns of the logs and the replay of a
 	// rule (backtest). Only those paths.
 	PostReadOnly(ctx context.Context, path string, query url.Values, body []byte) (json.RawMessage, error)
+	// GetSynthetics reads Synthetic Monitoring (bylonis#1981): the checks, their results and the locations. Only
+	// those paths: never the secrets of the checks.
+	GetSynthetics(ctx context.Context, path string, query url.Values) (json.RawMessage, error)
+	// PostSynthetics asks for a run of a synthetic check now, pauses it or resumes it. Only those paths: never
+	// creating, editing or deleting a check, nor a secret.
+	PostSynthetics(ctx context.Context, path string, body any) (json.RawMessage, error)
 }

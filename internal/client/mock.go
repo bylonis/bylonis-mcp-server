@@ -23,6 +23,8 @@ type MockClient struct {
 	GetCapacityResourcesFn      func(ctx context.Context, query url.Values) (json.RawMessage, error)
 	GetReadOnlyFn               func(ctx context.Context, path string, query url.Values) (json.RawMessage, error)
 	PostReadOnlyFn              func(ctx context.Context, path string, query url.Values, body []byte) (json.RawMessage, error)
+	GetSyntheticsFn             func(ctx context.Context, path string, query url.Values) (json.RawMessage, error)
+	PostSyntheticsFn            func(ctx context.Context, path string, body any) (json.RawMessage, error)
 	GetAlertByRuleIDFn          func(ctx context.Context, ruleID string) (json.RawMessage, error)
 	GetAlertHistoryFn           func(ctx context.Context, ruleID string, req types.AlertHistoryRequest) (json.RawMessage, error)
 	ListDashboardsFn            func(ctx context.Context) (json.RawMessage, error)
@@ -359,4 +361,18 @@ func (m *MockClient) AcknowledgeAlert(ctx context.Context, body []byte) (json.Ra
 		return m.AcknowledgeAlertFn(ctx, body)
 	}
 	return json.RawMessage(`{"status":"success","data":{}}`), nil
+}
+
+func (m *MockClient) GetSynthetics(ctx context.Context, path string, query url.Values) (json.RawMessage, error) {
+	if m.GetSyntheticsFn != nil {
+		return m.GetSyntheticsFn(ctx, path, query)
+	}
+	return json.RawMessage(`{}`), nil
+}
+
+func (m *MockClient) PostSynthetics(ctx context.Context, path string, body any) (json.RawMessage, error) {
+	if m.PostSyntheticsFn != nil {
+		return m.PostSyntheticsFn(ctx, path, body)
+	}
+	return json.RawMessage(`{}`), nil
 }
