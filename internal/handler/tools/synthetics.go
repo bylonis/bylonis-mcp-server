@@ -19,7 +19,7 @@ import (
 	logpkg "github.com/bylonis/bylonis-mcp-server/pkg/log"
 )
 
-// Synthetic Monitoring of ByLonis (bylonis#1969, bylonis#1981): the checks (HTTP, multistep, TCP, ICMP, DNS, TLS),
+// Synthetic Monitoring of ByLonis (bylonis#1969, bylonis#1981): the checks (HTTP, multistep, TCP, ICMP, DNS, TLS, bandwidth),
 // how they go and each of their runs, down to the assertions, the timings and the headers.
 //
 // Seven tools read. Three write, and say so in their annotations, so tools/list hides them from a viewer and the
@@ -40,12 +40,12 @@ const (
 )
 
 var (
-	syntheticCheckTypes   = []string{"http", "multistep", "tcp", "icmp", "dns", "tls"}
+	syntheticCheckTypes   = []string{"http", "multistep", "tcp", "icmp", "dns", "tls", "bandwidth"}
 	syntheticCheckStates  = []string{"passed", "failed", "degraded", "no_data"}
 	syntheticRunStatuses  = []string{"passed", "failed"}
 	syntheticRunTriggers  = []string{"schedule", "run_now"}
 	syntheticAggregations = []string{"avg", "min", "max", "p50", "p95", "p99"}
-	syntheticMetrics      = []string{"duration", "phase", "availability"}
+	syntheticMetrics      = []string{"duration", "phase", "availability", "throughput"}
 
 	// The same names ByLonis hides in the headers of a run.
 	syntheticSensitiveHeader = regexp.MustCompile(`(?i)^(authorization|proxy-authorization|cookie|set-cookie)$|token|secret|passw|api[-_]?key|apikey|credential|session|signature|auth`)
@@ -69,11 +69,11 @@ func (h *Handler) RegisterSyntheticsHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("Lists the synthetic checks of ByLoniS (Synthetic Monitoring): probes that call an HTTP endpoint, a multistep API flow, a TCP port, a host (ICMP), a DNS name or a TLS certificate every interval from one or more locations. Use it for 'is the website up?', 'which checks are failing?' or to find the id of a check.\n\n"+
+		mcp.WithDescription("Lists the synthetic checks of ByLoniS (Synthetic Monitoring): probes that call an HTTP endpoint, a multistep API flow, a TCP port, a host (ICMP), a DNS name or a TLS certificate, or measure the bandwidth of a location, every interval from one or more locations. Use it for 'is the website up?', 'which checks are failing?' or to find the id of a check.\n\n"+
 			"Returns per check: id, name, type, target, enabled (false = paused), intervalSeconds, locations, tags, whether it has an alert, and its status summary over the last 24 hours: status from the last run at each location (passed, failed, degraded = only some locations fail, no_data), availability (percent, null without runs), runs, lastRun, failingLocations and maintenanceMode when it is in a maintenance window now. 'byStatus' counts the checks by status before paging.\n\n"+
 			"A paused check keeps the status of its last runs: say that it is paused. Follow with bylonis_get_synthetic_check_summary or bylonis_list_synthetic_check_runs for the why.\n\n"+
 			"PAGINATION: 'limit' (default 50, max 200) and 'offset'; the response has 'total'."+off),
-		mcp.WithString("type", mcp.Description("Only checks of this type: http, multistep, tcp, icmp, dns or tls.")),
+		mcp.WithString("type", mcp.Description("Only checks of this type: http, multistep, tcp, icmp, dns, tls or bandwidth.")),
 		mcp.WithString("enabled", mcp.Description("'true' for the running checks, 'false' for the paused ones.")),
 		mcp.WithString("location", mcp.Description("Only checks that run at this location: its id or its name, from bylonis_list_synthetic_locations.")),
 		mcp.WithString("tag", mcp.Description("Only checks with this tag.")),
@@ -87,7 +87,7 @@ func (h *Handler) RegisterSyntheticsHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("One synthetic check with its whole configuration, by id or name: type, target, the request (method, URL, headers, body) or the steps of a multistep check, its assertions, interval, timeout, retry policy, locations, tags and alert settings (consecutive failures, failing locations, severity, channels).\n\n"+
+		mcp.WithDescription("One synthetic check with its whole configuration, by id or name: type, target, the request (method, URL, headers, body) or the steps of a multistep check, or what a bandwidth check moves (direction, bytes, servers, minMbps), its assertions, interval, timeout, retry policy, locations, tags and alert settings (consecutive failures, failing locations, severity, channels).\n\n"+
 			"Secrets are never returned: a check names them as {{ NAME }} and ByLoniS has no way to read their values; a credential written by hand in a header comes as [REDACTED]. There is no tool to create or edit a check or a secret: a person does it in ByLoniS."+off),
 		checkID, checkName,
 	), h.handleGetSyntheticCheck)
@@ -105,13 +105,13 @@ func (h *Handler) RegisterSyntheticsHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("The time series of a synthetic check over a window, per location: the duration of its runs, the duration of each phase (dns, connect, tls, wait = time to first byte, download) and the availability, one point per step. Durations are milliseconds and the availability a percentage; a point is {t (Unix milliseconds), value, runs}, and a step without runs has no point. Use it for 'when did X get slow?' or 'which phase is slow?'.\n\n"+
+		mcp.WithDescription("The time series of a synthetic check over a window, per location: the duration of its runs, the duration of each phase (dns, connect, tls, wait = time to first byte, download), the availability and, for a bandwidth check, the throughput, one point per step. Durations are milliseconds, the availability a percentage and the throughput megabits per second; a point is {t (Unix milliseconds), value, runs}, and a step without runs has no point. Use it for 'when did X get slow?', 'which phase is slow?' or 'how fast is the link of Y?'.\n\n"+
 			"Without 'step' the tool picks one that gives about 60 points per series. 'metrics' keeps only some series; 'maintenance' lists the spans of the window in a maintenance window."+off),
 		checkID, checkName, timeRange, start, end,
 		mcp.WithString("step", mcp.Description("Seconds of each point, 30 at least, e.g. '300'. Default: the window divided in about 60 points. ByLoniS refuses a step that gives more than 1000 points.")),
-		mcp.WithString("aggregation", mcp.Description("How the runs of a step become a point of duration: avg (default), min, max, p50, p95 or p99.")),
+		mcp.WithString("aggregation", mcp.Description("How the runs of a step become a point of duration, phase or throughput: avg (default), min, max, p50, p95 or p99.")),
 		mcp.WithString("location", mcp.Description("Only the series of this location: its id or its name.")),
-		mcp.WithString("metrics", mcp.Description("Comma-separated series to keep: duration, phase, availability. Default all.")),
+		mcp.WithString("metrics", mcp.Description("Comma-separated series to keep: duration, phase, availability, throughput. Default all.")),
 	), h.handleGetSyntheticCheckTimeSeries)
 
 	addTool(s, mcp.NewTool("bylonis_list_synthetic_check_runs",
@@ -133,7 +133,7 @@ func (h *Handler) RegisterSyntheticsHandlers(s *server.MCPServer) {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithDestructiveHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("The detail of one run of a synthetic check: each assertion with what it saw (actual) and why it failed (message), the duration of each phase (dnsMs, connectMs, tlsMs, waitMs, downloadMs), the request and the response with their headers, the start of the body (bodySnippet), the certificate, the DNS answer or the ICMP statistics, the class and the message of the error, and each step of a multistep check with the same detail and the variables it extracted. Use it to explain a failed run: quote the assertion or the error.\n\n"+
+		mcp.WithDescription("The detail of one run of a synthetic check: each assertion with what it saw (actual) and why it failed (message), the duration of each phase (dnsMs, connectMs, tlsMs, waitMs, downloadMs), the request and the response with their headers, the start of the body (bodySnippet), the certificate, the DNS answer, the ICMP statistics or the bandwidth measured (mbps, minMbps, the server used and the failures of those tried before), the class and the message of the error, and each step of a multistep check with the same detail and the variables it extracted. Use it to explain a failed run: quote the assertion or the error.\n\n"+
 			"Secrets never appear: the probe replaces them with [REDACTED] before it records the run. When the record of the run cannot be read, result is null, resultUnreadable is true and 'run' still tells what is known."+off),
 		checkID, checkName,
 		mcp.WithString("runId", mcp.Required(), mcp.Description("Id of the run (field 'runId' of bylonis_list_synthetic_check_runs).")),
@@ -152,7 +152,7 @@ func (h *Handler) RegisterSyntheticsHandlers(s *server.MCPServer) {
 		mcp.WithDestructiveHintAnnotation(false),
 		mcp.WithIdempotentHintAnnotation(false),
 		searchContext,
-		mcp.WithDescription("Asks the locations of a synthetic check, or only the ones given, to run it now, also when it is paused. It changes nothing of the check: it leaves one pending run per location, which the runner of each location takes within seconds; a location that does not take its run within 5 minutes never runs it. The run sends a real request to the target of the check, exactly as its scheduled runs do.\n\n"+
+		mcp.WithDescription("Asks the locations of a synthetic check, or only the ones given, to run it now, also when it is paused. It changes nothing of the check: it leaves one pending run per location, which the runner of each location takes within seconds; a location that does not take its run within 5 minutes never runs it. The run sends a real request to the target of the check, exactly as its scheduled runs do; that of a bandwidth check moves its bytes again (up to 100 MB per location).\n\n"+
 			"Returns the pending runs (id, locationId, requestedAt, expiresAt). The result is NOT in the answer: read it a few seconds later with bylonis_list_synthetic_check_runs and trigger='run_now', matching runRequestId with the id of the pending run, then bylonis_get_synthetic_check_run.\n\n"+
 			"Asking again while a run still waits for its location answers with that same run. ByLoniS refuses (429) a second run of the same check at the same location within 10 seconds."+editor+off),
 		checkID, checkName,
