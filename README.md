@@ -668,7 +668,7 @@ person asks for in the card of the node.
 
 Tools over the synthetic checks of ByLoniS: probes that call an HTTP endpoint, a multistep API flow, a TCP port, a
 host (ICMP), a DNS name or a TLS certificate every interval, from private locations (a site with a runner) or from
-the location managed by ByLoniS.
+the location managed by ByLoniS. A `bandwidth` check (bylonis#2007) measures the link of a private location.
 
 - **What the client may call:** GETs of `/api/v1/synthetics/checks`, `/summary`, `/locations` and, of one check,
   the check, its `/summary`, `/timeseries`, `/runs` and `/runs/{runId}`; POSTs of a check's `/run`, `/pause` and
@@ -700,7 +700,7 @@ Parameters:
 - `bylonis_get_synthetic_check_summary`: the check and the window.
 - `bylonis_get_synthetic_check_timeseries`: the check, the window, `step` (seconds, 30 at least; by default about
   60 points per series), `aggregation` (`avg`, `min`, `max`, `p50`, `p95`, `p99`), `location`, `metrics`
-  (`duration`, `phase`, `availability`).
+  (`duration`, `phase`, `availability`, `throughput`; the last one only of a bandwidth check, in Mbit/s).
 - `bylonis_list_synthetic_check_runs`: the check, the window, `location`, `status` (`passed`, `failed`), `trigger`
   (`schedule`, `run_now`), `limit` (default 50, max 200), `cursor` (the `nextCursor` of the previous page).
 - `bylonis_get_synthetic_check_run`: the check, `runId` and `at` (the `atMs` of the run in the list; without it
